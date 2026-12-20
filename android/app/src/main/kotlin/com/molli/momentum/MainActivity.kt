@@ -1,4 +1,4 @@
-package com.example.flutter_starter_v2
+package com.molli.momentum
 
 import io.flutter.embedding.android.FlutterActivity
 
