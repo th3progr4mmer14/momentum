@@ -1,4 +1,4 @@
-import 'package:flutter_starter_v2/features/devices/domain/device.dart';
+import 'package:momentum/features/devices/domain/device.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -14,5 +14,5 @@ class MapDefaults {
   static const String tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   /// Pon aquí el applicationId real de tu app (el de android/app/build.gradle).
-  static const String userAgentPackage = 'com.example.flutter_starter_v2';
+  static const String userAgentPackage = 'com.molli.momentum';
 }
