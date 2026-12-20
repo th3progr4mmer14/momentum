@@ -13,14 +13,14 @@ class AppModules {
   AppModules._();
 
   // ---- Interruptores (edita aquí) ----
-  static const bool enableDashboard = true;
-  static const bool enableDevices = true;
-  static const bool enableAlerts = true;
-  static const bool enableMap = true; // necesita Dispositivos
-  static const bool enableReports = true; // necesita Dispositivos y/o Alertas
+  static const bool enableDashboard = false;
+  static const bool enableDevices = false;
+  static const bool enableAlerts = false;
+  static const bool enableMap = false; // necesita Dispositivos
+  static const bool enableReports = false; // necesita Dispositivos y/o Alertas
   static const bool enableApiDemo = false; // ejemplo que consume una API publica
-  static const bool enableWorkOrder = true;
-  static const bool enableInventario = true;
+  static const bool enableWorkOrder = false;
+  static const bool enableInventario = false;
 
   // ---- Valores efectivos (úsalos en el código, no los de arriba) ----
   static const bool dashboard = enableDashboard;
