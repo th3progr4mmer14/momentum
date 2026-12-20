@@ -1,0 +1,224 @@
+{
+  "@@locale": "es",
+  "appName": "Flutter Starter",
+  "welcomeBack": "Bienvenido",
+  "signInSubtitle": "Inicia sesión para continuar",
+  "email": "Correo",
+  "password": "Contraseña",
+  "signIn": "Iniciar sesión",
+  "demoHint": "Modo demo: usa cualquier correo y una contraseña de 6+ caracteres.",
+  "fieldRequired": "Este campo es obligatorio",
+  "invalidEmail": "Correo inválido",
+  "passwordMin": "Mínimo 6 caracteres",
+  "invalidNumber": "Número inválido",
+  "navDashboard": "Panel",
+  "navDevices": "Dispositivos",
+  "navAlerts": "Alertas",
+  "navSettings": "Ajustes",
+  "logout": "Cerrar sesión",
+  "hello": "Hola, {name} 👋",
+  "@hello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "totalDevices": "Total de dispositivos",
+  "activeAlerts": "Alertas activas",
+  "liveReadings": "Lecturas en tiempo real",
+  "lastValue": "Último valor",
+  "recentAlerts": "Alertas recientes",
+  "viewAll": "Ver todas",
+  "addDevice": "Agregar dispositivo",
+  "editDevice": "Editar dispositivo",
+  "deviceName": "Nombre",
+  "deviceLocation": "Ubicación",
+  "deviceType": "Tipo",
+  "deviceStatus": "Estado",
+  "deviceThreshold": "Umbral de alerta",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "deleteTitle": "¿Eliminar dispositivo?",
+  "deleteConfirm": "Se eliminará \"{name}\". Esta acción no se puede deshacer.",
+  "@deleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saved": "Guardado",
+  "deleted": "Eliminado",
+  "searchHint": "Buscar…",
+  "filterAll": "Todos",
+  "noDevices": "Sin dispositivos",
+  "noDevicesHint": "Agrega uno con el botón +",
+  "statusOnline": "En línea",
+  "statusOffline": "Fuera de línea",
+  "statusWarning": "Advertencia",
+  "typeSensor": "Sensor",
+  "typeGateway": "Gateway",
+  "typeController": "Controlador",
+  "severityInfo": "Info",
+  "severityWarning": "Advertencia",
+  "severityCritical": "Crítica",
+  "acknowledge": "Reconocer",
+  "clearAcknowledged": "Limpiar reconocidas",
+  "noAlerts": "Sin alertas",
+  "settingsAppearance": "Apariencia",
+  "theme": "Tema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "systemDefault": "Sistema",
+  "language": "Idioma",
+  "settingsNotifications": "Notificaciones",
+  "pushNotifications": "Notificaciones push",
+  "pushNotificationsDesc": "Recibe avisos cuando haya alertas",
+  "alertSound": "Sonido de alerta",
+  "settingsMonitoring": "Monitoreo",
+  "refreshInterval": "Intervalo de actualización",
+  "refreshEvery": "Cada {seconds} s",
+  "@refreshEvery": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAbout": "Acerca de",
+  "version": "Versión",
+  "licenses": "Licencias",
+  "errorGeneric": "Algo salió mal",
+  "navMap": "Mapa",
+  "noLocatedDevices": "Sin dispositivos con ubicación",
+  "noLocatedDevicesHint": "Agrega latitud y longitud al editar un dispositivo",
+  "deviceLatitude": "Latitud",
+  "deviceLongitude": "Longitud",
+  "invalidCoordinate": "Coordenada inválida",
+  "fitAll": "Ver todos",
+  "centerOnMap": "Centrar",
+  "myLocation": "Mi ubicación",
+  "locationServiceOff": "Activa los servicios de ubicación (GPS)",
+  "locationDenied": "Permiso de ubicación denegado",
+  "locationDeniedForever": "Permiso denegado. Actívalo en los ajustes del sistema",
+  "distanceFromYou": "A {distance} de ti",
+  "@distanceFromYou": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "showTrails": "Mostrar recorridos",
+  "clearTrails": "Limpiar recorridos",
+  "geofences": "Geocercas",
+  "addGeofence": "Agregar geocerca",
+  "editGeofence": "Editar geocerca",
+  "geofenceName": "Nombre de la geocerca",
+  "geofenceRadius": "Radio (metros)",
+  "geofenceTrigger": "Avisar cuando",
+  "triggerExit": "Salga de la zona",
+  "triggerEnter": "Entre a la zona",
+  "geofenceDevice": "Dispositivo",
+  "allDevices": "Todos los dispositivos",
+  "noGeofences": "Sin geocercas",
+  "noGeofencesHint": "Crea una con el botón + o manteniendo presionado el mapa",
+  "geofenceDeleteTitle": "¿Eliminar geocerca?",
+  "geofenceExitAlert": "Salió de la geocerca \"{name}\"",
+  "@geofenceExitAlert": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "geofenceEnterAlert": "Entró a la geocerca \"{name}\"",
+  "@geofenceEnterAlert": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navReports": "Reportes",
+  "reportDevices": "Reporte de dispositivos",
+  "reportAlerts": "Reporte de alertas",
+  "reportDevicesDesc": "Lista de dispositivos con tipo, estado y ubicación",
+  "reportAlertsDesc": "Historial de alertas con severidad y estado",
+  "exportPdf": "Exportar PDF",
+  "exportCsv": "Exportar CSV",
+  "onlyActiveAlerts": "Solo alertas activas",
+  "columnDate": "Fecha",
+  "columnAlert": "Alerta",
+  "columnSeverity": "Severidad",
+  "columnAcknowledged": "Reconocida",
+  "yesLabel": "Sí",
+  "noLabel": "No",
+  "recordsCount": "{count} registros",
+  "@recordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageOf": "Página {page} de {pages}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "reportGenerated": "Generado el {date}",
+  "@reportGenerated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSaved": "Guardado: {path}",
+  "@reportSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "reportError": "No se pudo guardar el archivo",
+  "navInventario": "Inventario",
+  "inventarioAdd": "Agregar",
+  "inventarioEdit": "Editar",
+  "inventarioName": "Nombre",
+  "inventarioNotes": "Notas",
+  "inventarioEmpty": "Sin registros",
+  "inventarioEmptyHint": "Agrega uno con el botón +",
+  "inventarioDeleteTitle": "¿Eliminar registro?",
+  "navWorkOrder": "Órdenes de trabajo",
+  "workOrderAdd": "Agregar",
+  "workOrderEdit": "Editar",
+  "workOrderName": "Nombre",
+  "workOrderNotes": "Notas",
+  "workOrderEmpty": "Sin registros",
+  "workOrderEmptyHint": "Agrega uno con el botón +",
+  "workOrderDeleteTitle": "¿Eliminar registro?",
+  "errNetwork": "Sin conexión a internet",
+  "errTimeout": "La solicitud tardó demasiado",
+  "errUnauthorized": "Tu sesión expiró. Inicia sesión de nuevo",
+  "errForbidden": "No tienes permiso para hacer esto",
+  "errNotFound": "No se encontró el recurso",
+  "errValidation": "Revisa los datos enviados",
+  "errServer": "Error del servidor. Intenta más tarde",
+  "errUnknown": "Ocurrió un error inesperado",
+  "retry": "Reintentar",
+  "offlineBanner": "Sin conexión. Los datos pueden estar desactualizados",
+  "noResults": "Sin resultados",
+  "loadMore": "Cargar más",
+  "navApiDemo": "API demo"
+}
