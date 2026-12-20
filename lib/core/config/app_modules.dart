@@ -12,13 +12,18 @@
 class AppModules {
   AppModules._();
 
+  // ---- Núcleo ----
+  /// false = la app entra directo sin pantalla de login (apps personales).
+  static const bool requireLogin = false;
+
   // ---- Interruptores (edita aquí) ----
   static const bool enableDashboard = false;
   static const bool enableDevices = false;
   static const bool enableAlerts = false;
   static const bool enableMap = false; // necesita Dispositivos
   static const bool enableReports = false; // necesita Dispositivos y/o Alertas
-  static const bool enableApiDemo = false; // ejemplo que consume una API publica
+  static const bool enableApiDemo =
+      false; // ejemplo que consume una API publica
   static const bool enableWorkOrder = false;
   static const bool enableInventario = false;
 

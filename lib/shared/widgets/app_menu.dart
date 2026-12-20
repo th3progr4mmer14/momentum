@@ -68,12 +68,16 @@ class AppMenu extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name,
-                          style: theme.textTheme.titleMedium,
-                          overflow: TextOverflow.ellipsis),
-                      Text(user?.email ?? '',
-                          style: theme.textTheme.bodySmall,
-                          overflow: TextOverflow.ellipsis),
+                      Text(
+                        name,
+                        style: theme.textTheme.titleMedium,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        user?.email ?? '',
+                        style: theme.textTheme.bodySmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -88,10 +92,12 @@ class AppMenu extends ConsumerWidget {
                 for (final item in items)
                   ListTile(
                     selected: currentRoute == item.$1,
-                    selectedTileColor:
-                        theme.colorScheme.primary.withValues(alpha: 0.10),
+                    selectedTileColor: theme.colorScheme.primary.withValues(
+                      alpha: 0.10,
+                    ),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     leading: Icon(item.$2),
                     title: Text(item.$3),
                     onTap: () {
@@ -102,12 +108,14 @@ class AppMenu extends ConsumerWidget {
               ],
             ),
           ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l.logout),
-            onTap: () => ref.read(authControllerProvider.notifier).logout(),
-          ),
+          if (AppModules.requireLogin) ...[
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: Text(l.logout),
+              onTap: () => ref.read(authControllerProvider.notifier).logout(),
+            ),
+          ],
         ],
       ),
     );

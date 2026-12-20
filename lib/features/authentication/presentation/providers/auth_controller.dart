@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import '../../../../core/config/app_modules.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/providers/providers.dart';
@@ -64,6 +64,14 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> restoreSession() async {
+    if (!AppModules.requireLogin) {
+      state = const AuthState(
+        status: AuthStatus.authenticated,
+        user: AppUser(id: 'local', name: 'Molli', email: ''),
+      );
+      return;
+    }
+
     final user = await _repo.restoreSession();
     state = user == null
         ? const AuthState(status: AuthStatus.unauthenticated)
@@ -88,5 +96,6 @@ class AuthController extends Notifier<AuthState> {
   }
 }
 
-final authControllerProvider =
-    NotifierProvider<AuthController, AuthState>(AuthController.new);
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);
