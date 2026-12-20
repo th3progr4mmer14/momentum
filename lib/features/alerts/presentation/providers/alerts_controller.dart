@@ -35,8 +35,9 @@ class AlertsController extends AsyncNotifier<List<AlertItem>> {
   }
 
   Future<void> clearAcknowledged() async {
-    final updated =
-        (state.value ?? <AlertItem>[]).where((a) => !a.acknowledged).toList();
+    final updated = (state.value ?? <AlertItem>[])
+        .where((a) => !a.acknowledged)
+        .toList();
     state = AsyncData(updated);
     await _repo.saveAll(updated);
   }
@@ -44,4 +45,5 @@ class AlertsController extends AsyncNotifier<List<AlertItem>> {
 
 final alertsControllerProvider =
     AsyncNotifierProvider<AlertsController, List<AlertItem>>(
-        AlertsController.new);
+      AlertsController.new,
+    );

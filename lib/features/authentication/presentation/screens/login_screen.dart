@@ -54,17 +54,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.monitor_heart_outlined,
-                        size: 64, color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.monitor_heart_outlined,
+                      size: 64,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(height: AppSizes.md),
-                    Text(l.welcomeBack,
-                        style: theme.textTheme.headlineMedium,
-                        textAlign: TextAlign.center),
+                    Text(
+                      l.welcomeBack,
+                      style: theme.textTheme.headlineMedium,
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: AppSizes.sm),
-                    Text(l.signInSubtitle,
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: theme.colorScheme.outline),
-                        textAlign: TextAlign.center),
+                    Text(
+                      l.signInSubtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.outline,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: AppSizes.xl),
                     AppTextField(
                       controller: _emailCtrl,
@@ -83,9 +91,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     if (auth.error != null) ...[
                       const SizedBox(height: AppSizes.md),
-                      Text(auth.error!,
-                          style: TextStyle(color: theme.colorScheme.error),
-                          textAlign: TextAlign.center),
+                      Text(
+                        auth.error!,
+                        style: TextStyle(color: theme.colorScheme.error),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                     const SizedBox(height: AppSizes.lg),
                     PrimaryButton(
@@ -95,10 +105,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     if (Env.useMockAuth) ...[
                       const SizedBox(height: AppSizes.md),
-                      Text(l.demoHint,
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: theme.colorScheme.outline),
-                          textAlign: TextAlign.center),
+                      Text(
+                        l.demoHint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.outline,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ],
                 ),

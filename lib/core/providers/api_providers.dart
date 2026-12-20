@@ -16,8 +16,9 @@ class ApiOnlineNotifier extends Notifier<bool> {
   }
 }
 
-final apiOnlineProvider =
-    NotifierProvider<ApiOnlineNotifier, bool>(ApiOnlineNotifier.new);
+final apiOnlineProvider = NotifierProvider<ApiOnlineNotifier, bool>(
+  ApiOnlineNotifier.new,
+);
 
 /// Cliente para consumir la API. Úsalo desde tus repositorios:
 ///   final client = ref.watch(apiClientProvider);

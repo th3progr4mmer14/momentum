@@ -22,11 +22,16 @@ class GeofenceMonitor extends Notifier<Map<String, bool>> {
   @override
   Map<String, bool> build() {
     final authed = ref.watch(
-        authControllerProvider.select((s) => s.status == AuthStatus.authenticated));
+      authControllerProvider.select(
+        (s) => s.status == AuthStatus.authenticated,
+      ),
+    );
     if (!authed) return {};
 
-    ref.listen<AsyncValue<Map<String, LatLng>>>(liveLocationsProvider,
-        (_, next) {
+    ref.listen<AsyncValue<Map<String, LatLng>>>(liveLocationsProvider, (
+      _,
+      next,
+    ) {
       final positions = next.value;
       if (positions != null) _evaluate(positions);
     });
@@ -76,7 +81,8 @@ class GeofenceMonitor extends Notifier<Map<String, bool>> {
     await ref.read(alertsControllerProvider.future);
 
     // Sin BuildContext: usamos el idioma elegido en Ajustes (o el del sistema).
-    final code = ref.read(settingsControllerProvider).languageCode ??
+    final code =
+        ref.read(settingsControllerProvider).languageCode ??
         PlatformDispatcher.instance.locale.languageCode;
     final l = lookupAppLocalizations(Locale(code == 'en' ? 'en' : 'es'));
 
@@ -84,7 +90,9 @@ class GeofenceMonitor extends Notifier<Map<String, bool>> {
         ? l.geofenceExitAlert(fence.name)
         : l.geofenceEnterAlert(fence.name);
 
-    await ref.read(alertsControllerProvider.notifier).add(
+    await ref
+        .read(alertsControllerProvider.notifier)
+        .add(
           AlertItem(
             id: DateTime.now().microsecondsSinceEpoch.toString(),
             title: title,

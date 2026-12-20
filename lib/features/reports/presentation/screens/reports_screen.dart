@@ -53,8 +53,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         bytes = await PdfReportBuilder.build(
           table: table,
           appName: l.appName,
-          generatedLabel:
-              l.reportGenerated(DateFormat.yMd(locale).add_Hm().format(now)),
+          generatedLabel: l.reportGenerated(
+            DateFormat.yMd(locale).add_Hm().format(now),
+          ),
           pageLabel: (page, pages) => l.pageOf(page, pages),
         );
         ext = 'pdf';
@@ -91,8 +92,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final alerts = ref.watch(alertsControllerProvider).value ?? <AlertItem>[];
 
     final devicesTable = buildDevicesReport(l, devices);
-    final alertsTable =
-        buildAlertsReport(l, alerts, dateFormat, onlyActive: _onlyActive);
+    final alertsTable = buildAlertsReport(
+      l,
+      alerts,
+      dateFormat,
+      onlyActive: _onlyActive,
+    );
 
     return AppScaffold(
       title: l.navReports,
@@ -109,8 +114,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 description: l.reportDevicesDesc,
                 count: devicesTable.rows.length,
                 busy: _busy,
-                onPdf: () => _export('devices_report', devicesTable, _Format.pdf),
-                onCsv: () => _export('devices_report', devicesTable, _Format.csv),
+                onPdf: () =>
+                    _export('devices_report', devicesTable, _Format.pdf),
+                onCsv: () =>
+                    _export('devices_report', devicesTable, _Format.csv),
               ),
             if (AppModules.devices && AppModules.alerts)
               const SizedBox(height: 16),

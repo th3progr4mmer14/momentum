@@ -63,7 +63,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         final distanceText = me == null
             ? null
             : l.distanceFromYou(
-                _formatDistance(const Distance().distance(me, pos)));
+                _formatDistance(const Distance().distance(me, pos)),
+              );
 
         return SafeArea(
           child: Padding(
@@ -142,7 +143,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           _ => null,
         };
         if (msg != null) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(msg)));
         }
       }
       final p = next.position;
@@ -238,10 +241,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   height: 48,
                   alignment: Alignment.topCenter,
                   child: GestureDetector(
-                    onTap: () =>
-                        _showDevice(d, positions[d.id]!, me.position),
-                    child: Icon(Icons.location_on,
-                        size: 44, color: d.status.color),
+                    onTap: () => _showDevice(d, positions[d.id]!, me.position),
+                    child: Icon(
+                      Icons.location_on,
+                      size: 44,
+                      color: d.status.color,
+                    ),
                   ),
                 ),
             ],
@@ -276,7 +281,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       );
     }
 
-    final meActive = me.status == MyLocationStatus.on ||
+    final meActive =
+        me.status == MyLocationStatus.on ||
         me.status == MyLocationStatus.loading;
 
     return AppScaffold(
@@ -299,9 +305,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       height: 22,
                       child: CircularProgressIndicator(strokeWidth: 2.5),
                     )
-                  : Icon(me.status == MyLocationStatus.on
-                      ? Icons.my_location
-                      : Icons.location_searching),
+                  : Icon(
+                      me.status == MyLocationStatus.on
+                          ? Icons.my_location
+                          : Icons.location_searching,
+                    ),
             )
           : null,
       actions: [
@@ -335,8 +343,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               child: Text(l.showTrails),
             ),
             PopupMenuItem<String>(value: 'clear', child: Text(l.clearTrails)),
-            PopupMenuItem<String>(
-                value: 'geofences', child: Text(l.geofences)),
+            PopupMenuItem<String>(value: 'geofences', child: Text(l.geofences)),
           ],
         ),
       ],

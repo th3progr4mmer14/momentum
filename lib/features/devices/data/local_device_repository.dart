@@ -71,9 +71,9 @@ class LocalDeviceRepository implements DeviceRepository {
   }
 
   Future<void> _save(List<Device> devices) => _prefs.setString(
-        _key,
-        jsonEncode(devices.map((d) => d.toJson()).toList()),
-      );
+    _key,
+    jsonEncode(devices.map((d) => d.toJson()).toList()),
+  );
 
   @override
   Future<List<Device>> getAll() => _load();

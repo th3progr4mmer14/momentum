@@ -25,8 +25,10 @@ class MonitoringScreen extends ConsumerWidget {
           children: [
             Text(l.refreshInterval, style: textTheme.titleMedium),
             const SizedBox(height: 4),
-            Text(l.refreshEvery(settings.refreshSeconds),
-                style: textTheme.bodySmall),
+            Text(
+              l.refreshEvery(settings.refreshSeconds),
+              style: textTheme.bodySmall,
+            ),
             const SizedBox(height: 12),
             SegmentedButton<int>(
               showSelectedIcon: false,

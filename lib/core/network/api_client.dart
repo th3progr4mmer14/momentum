@@ -50,34 +50,52 @@ class ApiClient {
     ]);
 
     if (kDebugMode) {
-      dio.interceptors.add(LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        requestHeader: false, // no imprime el token en la consola
-      ));
+      dio.interceptors.add(
+        LogInterceptor(
+          requestBody: true,
+          responseBody: true,
+          requestHeader: false, // no imprime el token en la consola
+        ),
+      );
     }
 
     return ApiClient._(dio);
   }
 
-  Future<dynamic> get(String path,
-          {Map<String, dynamic>? query, CancelToken? cancelToken}) =>
-      _send('GET', path, query: query, cancelToken: cancelToken);
+  Future<dynamic> get(
+    String path, {
+    Map<String, dynamic>? query,
+    CancelToken? cancelToken,
+  }) => _send('GET', path, query: query, cancelToken: cancelToken);
 
-  Future<dynamic> post(String path,
-          {Object? data, Map<String, dynamic>? query, CancelToken? cancelToken}) =>
-      _send('POST', path, data: data, query: query, cancelToken: cancelToken);
+  Future<dynamic> post(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    CancelToken? cancelToken,
+  }) => _send('POST', path, data: data, query: query, cancelToken: cancelToken);
 
-  Future<dynamic> put(String path,
-          {Object? data, Map<String, dynamic>? query, CancelToken? cancelToken}) =>
-      _send('PUT', path, data: data, query: query, cancelToken: cancelToken);
+  Future<dynamic> put(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    CancelToken? cancelToken,
+  }) => _send('PUT', path, data: data, query: query, cancelToken: cancelToken);
 
-  Future<dynamic> patch(String path,
-          {Object? data, Map<String, dynamic>? query, CancelToken? cancelToken}) =>
+  Future<dynamic> patch(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    CancelToken? cancelToken,
+  }) =>
       _send('PATCH', path, data: data, query: query, cancelToken: cancelToken);
 
-  Future<dynamic> delete(String path,
-          {Object? data, Map<String, dynamic>? query, CancelToken? cancelToken}) =>
+  Future<dynamic> delete(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    CancelToken? cancelToken,
+  }) =>
       _send('DELETE', path, data: data, query: query, cancelToken: cancelToken);
 
   Future<dynamic> _send(
@@ -126,7 +144,8 @@ class _StatusInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    final offline = err.type == DioExceptionType.connectionError ||
+    final offline =
+        err.type == DioExceptionType.connectionError ||
         err.type == DioExceptionType.connectionTimeout ||
         err.type == DioExceptionType.receiveTimeout ||
         err.type == DioExceptionType.sendTimeout;
@@ -153,11 +172,14 @@ class _RetryInterceptor extends Interceptor {
 
   @override
   Future<void> onError(
-      DioException err, ErrorInterceptorHandler handler) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final opts = err.requestOptions;
     final attempt = (opts.extra['retry_attempt'] as int?) ?? 0;
 
-    final canRetry = opts.method.toUpperCase() == 'GET' &&
+    final canRetry =
+        opts.method.toUpperCase() == 'GET' &&
         _retryable.contains(err.type) &&
         attempt < ApiConfig.maxRetries &&
         opts.cancelToken?.isCancelled != true;
@@ -207,13 +229,14 @@ class _AuthInterceptor extends QueuedInterceptor {
 
   bool _isApiHost(RequestOptions o) => o.uri.host == _apiHost;
 
-  String _headerValue(String token) => ApiConfig.authScheme.isEmpty
-      ? token
-      : '${ApiConfig.authScheme} $token';
+  String _headerValue(String token) =>
+      ApiConfig.authScheme.isEmpty ? token : '${ApiConfig.authScheme} $token';
 
   @override
   Future<void> onRequest(
-      RequestOptions options, RequestInterceptorHandler handler) async {
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     // Las credenciales solo viajan a TU API, nunca a otros hosts.
     if (_isApiHost(options)) {
       if (Env.apiKey.isNotEmpty) {
@@ -229,10 +252,13 @@ class _AuthInterceptor extends QueuedInterceptor {
 
   @override
   Future<void> onError(
-      DioException err, ErrorInterceptorHandler handler) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final opts = err.requestOptions;
 
-    final shouldTryRefresh = err.response?.statusCode == 401 &&
+    final shouldTryRefresh =
+        err.response?.statusCode == 401 &&
         _isApiHost(opts) &&
         opts.extra['auth_retried'] != true;
     if (!shouldTryRefresh) {
@@ -242,7 +268,8 @@ class _AuthInterceptor extends QueuedInterceptor {
 
     // Otra petición en cola ya renovó el token: solo reintenta con el nuevo.
     final current = await tokens.read();
-    if (current != null && _headerValue(current) != opts.headers[ApiConfig.authHeader]) {
+    if (current != null &&
+        _headerValue(current) != opts.headers[ApiConfig.authHeader]) {
       await _retry(opts, current, handler);
       return;
     }
@@ -265,12 +292,17 @@ class _AuthInterceptor extends QueuedInterceptor {
       final key = ApiConfig.dataKey;
       if (key != null && body is Map && body[key] is Map) body = body[key];
 
-      final newAccess = body is Map ? body[ApiConfig.accessTokenKey]?.toString() : null;
-      if (newAccess == null) throw StateError('La respuesta de refresh no trae token');
+      final newAccess = body is Map
+          ? body[ApiConfig.accessTokenKey]?.toString()
+          : null;
+      if (newAccess == null)
+        throw StateError('La respuesta de refresh no trae token');
 
       await tokens.saveTokens(
         access: newAccess,
-        refresh: body is Map ? body[ApiConfig.refreshTokenKey]?.toString() : null,
+        refresh: body is Map
+            ? body[ApiConfig.refreshTokenKey]?.toString()
+            : null,
       );
       await _retry(opts, newAccess, handler);
     } on DioException catch (e) {

@@ -11,7 +11,8 @@ class MapDefaults {
   /// Mosaicos de OpenStreetMap (gratis, sin API key). Ojo: su política de uso
   /// no es para tráfico alto en producción; ahí usa un proveedor de tiles
   /// (MapTiler, Mapbox, Stadia, etc.) o tu propio servidor.
-  static const String tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  static const String tileUrl =
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   /// Pon aquí el applicationId real de tu app (el de android/app/build.gradle).
   static const String userAgentPackage = 'com.molli.momentum';

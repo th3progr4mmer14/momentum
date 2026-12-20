@@ -23,10 +23,8 @@ class LocalWorkOrderRepository implements WorkOrderRepository {
         .toList();
   }
 
-  Future<void> _save(List<WorkOrderItem> items) => _prefs.setString(
-        _key,
-        jsonEncode(items.map((i) => i.toJson()).toList()),
-      );
+  Future<void> _save(List<WorkOrderItem> items) =>
+      _prefs.setString(_key, jsonEncode(items.map((i) => i.toJson()).toList()));
 
   @override
   Future<List<WorkOrderItem>> getAll() => _load();

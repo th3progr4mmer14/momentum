@@ -60,8 +60,9 @@ class _InventarioFormScreenState extends ConsumerState<InventarioFormScreen> {
 
     await ref.read(inventarioControllerProvider.notifier).save(item);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.saved)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.saved)));
     context.pop();
   }
 

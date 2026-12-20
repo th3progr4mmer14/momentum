@@ -32,8 +32,11 @@ class ErrorView extends StatelessWidget {
               color: theme.colorScheme.outline,
             ),
             const SizedBox(height: 12),
-            Text(message,
-                style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            Text(
+              message,
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
               FilledButton.tonalIcon(

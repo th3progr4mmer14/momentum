@@ -30,4 +30,5 @@ class InventarioController extends AsyncNotifier<List<InventarioItem>> {
 
 final inventarioControllerProvider =
     AsyncNotifierProvider<InventarioController, List<InventarioItem>>(
-        InventarioController.new);
+      InventarioController.new,
+    );

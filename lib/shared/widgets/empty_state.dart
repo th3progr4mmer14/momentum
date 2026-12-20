@@ -26,10 +26,13 @@ class EmptyState extends StatelessWidget {
             Text(title, style: theme.textTheme.titleMedium),
             if (subtitle != null) ...[
               const SizedBox(height: 4),
-              Text(subtitle!,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.outline),
-                  textAlign: TextAlign.center),
+              Text(
+                subtitle!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.outline,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ],
           ],
         ),

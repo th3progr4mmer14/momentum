@@ -13,10 +13,12 @@ import '../../../settings/presentation/providers/settings_controller.dart';
 /// Cuando tengas datos reales (MQTT, WebSocket, REST con polling...) reemplaza
 /// el cuerpo de este provider para que emita `Map<idDispositivo, LatLng>`;
 /// la pantalla de mapa no cambia.
-final liveLocationsProvider =
-    StreamProvider.autoDispose<Map<String, LatLng>>((ref) async* {
-  final seconds =
-      ref.watch(settingsControllerProvider.select((s) => s.refreshSeconds));
+final liveLocationsProvider = StreamProvider.autoDispose<Map<String, LatLng>>((
+  ref,
+) async* {
+  final seconds = ref.watch(
+    settingsControllerProvider.select((s) => s.refreshSeconds),
+  );
   final devices = (ref.watch(devicesControllerProvider).value ?? <Device>[])
       .where((d) => d.hasLocation)
       .toList();

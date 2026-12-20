@@ -18,7 +18,8 @@ class CsvBuilder {
 
   static String _cell(String value) {
     var v = _neutralizeFormula(value);
-    final needsQuotes = v.contains(',') ||
+    final needsQuotes =
+        v.contains(',') ||
         v.contains('"') ||
         v.contains('\n') ||
         v.contains('\r');
@@ -33,7 +34,11 @@ class CsvBuilder {
   static String _neutralizeFormula(String v) {
     if (v.isEmpty) return v;
     final first = v[0];
-    if (first == '=' || first == '+' || first == '@' || first == '\t' || first == '\r') {
+    if (first == '=' ||
+        first == '+' ||
+        first == '@' ||
+        first == '\t' ||
+        first == '\r') {
       return "'$v";
     }
     if (first == '-' && v.length > 1 && !RegExp(r'[0-9.]').hasMatch(v[1])) {

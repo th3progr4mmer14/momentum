@@ -59,7 +59,10 @@ class Failure implements Exception {
           type: FailureType.network,
         );
       case DioExceptionType.cancel:
-        return const Failure('Solicitud cancelada.', type: FailureType.cancelled);
+        return const Failure(
+          'Solicitud cancelada.',
+          type: FailureType.cancelled,
+        );
       case DioExceptionType.badResponse:
         return _fromResponse(e);
       // badCertificate, unknown y cualquier tipo nuevo que agregue Dio.
@@ -83,7 +86,9 @@ class Failure implements Exception {
       final errors = data['errors'];
       if (errors is Map) {
         errors.forEach((k, v) {
-          final text = v is List && v.isNotEmpty ? v.first.toString() : v.toString();
+          final text = v is List && v.isNotEmpty
+              ? v.first.toString()
+              : v.toString();
           fields[k.toString()] = text;
         });
       }

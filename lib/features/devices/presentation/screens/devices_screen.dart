@@ -47,7 +47,8 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   hintText: l.searchHint,
                   prefixIcon: const Icon(Icons.search),
                 ),
-                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+                onChanged: (v) =>
+                    setState(() => _query = v.trim().toLowerCase()),
               ),
             ),
             SingleChildScrollView(
@@ -74,16 +75,19 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
             const SizedBox(height: 8),
             Expanded(
               child: devices.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, _) => EmptyState(
-                    icon: Icons.error_outline, title: l.errorGeneric),
+                  icon: Icons.error_outline,
+                  title: l.errorGeneric,
+                ),
                 data: (list) {
                   final filtered = list.where((d) {
-                    final matchesText = _query.isEmpty ||
+                    final matchesText =
+                        _query.isEmpty ||
                         d.name.toLowerCase().contains(_query) ||
                         d.location.toLowerCase().contains(_query);
-                    final matchesStatus = _status == null || d.status == _status;
+                    final matchesStatus =
+                        _status == null || d.status == _status;
                     return matchesText && matchesStatus;
                   }).toList();
 
@@ -98,7 +102,8 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   return ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                     itemCount: filtered.length,
-                    itemBuilder: (context, i) => _DeviceTile(device: filtered[i]),
+                    itemBuilder: (context, i) =>
+                        _DeviceTile(device: filtered[i]),
                   );
                 },
               ),
@@ -138,8 +143,9 @@ class _DeviceTile extends ConsumerWidget {
       ),
       onDismissed: (_) {
         ref.read(devicesControllerProvider.notifier).delete(device.id);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.deleted)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.deleted)));
       },
       child: Card(
         child: ListTile(

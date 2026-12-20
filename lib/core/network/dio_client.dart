@@ -40,11 +40,13 @@ Dio createDio(TokenStorage tokenStorage) {
   );
 
   if (kDebugMode) {
-    dio.interceptors.add(LogInterceptor(
-      requestBody: true,
-      responseBody: true,
-      requestHeader: false, // no imprime el token en la consola
-    ));
+    dio.interceptors.add(
+      LogInterceptor(
+        requestBody: true,
+        responseBody: true,
+        requestHeader: false, // no imprime el token en la consola
+      ),
+    );
   }
 
   return dio;

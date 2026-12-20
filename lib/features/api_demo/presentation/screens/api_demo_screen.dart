@@ -33,9 +33,16 @@ class ApiDemoScreen extends ConsumerWidget {
           itemBuilder: (context, post) => Card(
             child: ListTile(
               leading: CircleAvatar(child: Text('${post.id}')),
-              title: Text(post.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle:
-                  Text(post.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+              title: Text(
+                post.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(
+                post.body,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               onTap: () => _showPost(context, post),
             ),
           ),

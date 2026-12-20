@@ -56,10 +56,16 @@ class PdfReportBuilder {
             cellStyle: const pw.TextStyle(fontSize: 9),
             cellAlignment: pw.Alignment.centerLeft,
             headerAlignment: pw.Alignment.centerLeft,
-            cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            cellPadding: const pw.EdgeInsets.symmetric(
+              horizontal: 6,
+              vertical: 4,
+            ),
             oddRowDecoration: const pw.BoxDecoration(color: PdfColors.grey100),
             border: const pw.TableBorder(
-              horizontalInside: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
+              horizontalInside: pw.BorderSide(
+                color: PdfColors.grey300,
+                width: 0.5,
+              ),
             ),
           ),
         ],

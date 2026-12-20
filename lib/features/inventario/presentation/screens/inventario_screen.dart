@@ -81,8 +81,9 @@ class _InventarioTile extends ConsumerWidget {
       ),
       onDismissed: (_) {
         ref.read(inventarioControllerProvider.notifier).delete(item.id);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.deleted)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.deleted)));
       },
       child: Card(
         child: ListTile(

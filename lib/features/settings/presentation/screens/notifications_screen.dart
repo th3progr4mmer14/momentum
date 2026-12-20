@@ -31,8 +31,7 @@ class NotificationsScreen extends ConsumerWidget {
             SwitchListTile(
               title: Text(l.alertSound),
               value: settings.soundEnabled,
-              onChanged:
-                  settings.notificationsEnabled ? ctrl.setSound : null,
+              onChanged: settings.notificationsEnabled ? ctrl.setSound : null,
             ),
           ],
         ),

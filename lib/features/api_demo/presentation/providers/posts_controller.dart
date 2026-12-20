@@ -14,4 +14,5 @@ class PostsController extends PaginatedController<Post> {
 
 final postsControllerProvider =
     NotifierProvider<PostsController, PaginatedState<Post>>(
-        PostsController.new);
+      PostsController.new,
+    );

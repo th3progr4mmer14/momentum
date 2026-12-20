@@ -63,7 +63,10 @@ class GeofencesScreen extends ConsumerWidget {
                       color: Theme.of(context).colorScheme.error,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.delete_outline, color: Colors.white),
+                    child: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.white,
+                    ),
                   ),
                   confirmDismiss: (_) => showConfirmDialog(
                     context,
@@ -72,15 +75,17 @@ class GeofencesScreen extends ConsumerWidget {
                   ),
                   onDismissed: (_) {
                     ref.read(geofencesControllerProvider.notifier).delete(g.id);
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(l.deleted)));
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(l.deleted)));
                   },
                   child: Card(
                     child: ListTile(
                       leading: const CircleAvatar(child: Icon(Icons.adjust)),
                       title: Text(g.name),
                       subtitle: Text(
-                          '${g.radiusMeters.round()} m · ${g.trigger.label(l)} · ${deviceLabel(g.deviceId)}'),
+                        '${g.radiusMeters.round()} m · ${g.trigger.label(l)} · ${deviceLabel(g.deviceId)}',
+                      ),
                       onTap: () => context.push(AppRoutes.geofenceEdit(g.id)),
                     ),
                   ),

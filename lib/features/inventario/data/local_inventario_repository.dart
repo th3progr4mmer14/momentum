@@ -19,14 +19,14 @@ class LocalInventarioRepository implements InventarioRepository {
     if (raw == null) return <InventarioItem>[];
     final list = jsonDecode(raw) as List;
     return list
-        .map((e) => InventarioItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .map(
+          (e) => InventarioItem.fromJson(Map<String, dynamic>.from(e as Map)),
+        )
         .toList();
   }
 
-  Future<void> _save(List<InventarioItem> items) => _prefs.setString(
-        _key,
-        jsonEncode(items.map((i) => i.toJson()).toList()),
-      );
+  Future<void> _save(List<InventarioItem> items) =>
+      _prefs.setString(_key, jsonEncode(items.map((i) => i.toJson()).toList()));
 
   @override
   Future<List<InventarioItem>> getAll() => _load();

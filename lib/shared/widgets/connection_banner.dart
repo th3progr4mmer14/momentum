@@ -21,8 +21,11 @@ class ConnectionBanner extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
-            Icon(Icons.cloud_off_outlined,
-                size: 18, color: scheme.onErrorContainer),
+            Icon(
+              Icons.cloud_off_outlined,
+              size: 18,
+              color: scheme.onErrorContainer,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(

@@ -25,8 +25,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final alerts = ref.watch(alertsControllerProvider);
-    final dateFormat =
-        DateFormat.yMd(Localizations.localeOf(context).toString()).add_Hm();
+    final dateFormat = DateFormat.yMd(
+      Localizations.localeOf(context).toString(),
+    ).add_Hm();
 
     return AppScaffold(
       title: l.navAlerts,
@@ -66,13 +67,16 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
             ),
             Expanded(
               child: alerts.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, _) => EmptyState(
-                    icon: Icons.error_outline, title: l.errorGeneric),
+                  icon: Icons.error_outline,
+                  title: l.errorGeneric,
+                ),
                 data: (list) {
                   final filtered = list
-                      .where((a) => _severity == null || a.severity == _severity)
+                      .where(
+                        (a) => _severity == null || a.severity == _severity,
+                      )
                       .toList();
 
                   if (filtered.isEmpty) {
@@ -89,13 +93,19 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                       final a = filtered[i];
                       return Card(
                         child: ListTile(
-                          leading: Icon(a.severity.icon, color: a.severity.color),
+                          leading: Icon(
+                            a.severity.icon,
+                            color: a.severity.color,
+                          ),
                           title: Text(a.title),
                           subtitle: Text(
-                              '${a.deviceName} · ${dateFormat.format(a.timestamp)}'),
+                            '${a.deviceName} · ${dateFormat.format(a.timestamp)}',
+                          ),
                           trailing: a.acknowledged
-                              ? const Icon(Icons.check_circle,
-                                  color: Colors.green)
+                              ? const Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                )
                               : TextButton(
                                   onPressed: () => ref
                                       .read(alertsControllerProvider.notifier)

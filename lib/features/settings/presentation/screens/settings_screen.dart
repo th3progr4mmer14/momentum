@@ -14,10 +14,21 @@ class SettingsScreen extends StatelessWidget {
     final l = context.l10n;
 
     final items = <(IconData, String, String)>[
-      (Icons.palette_outlined, l.settingsAppearance, AppRoutes.settingsAppearance),
-      (Icons.notifications_outlined, l.settingsNotifications,
-          AppRoutes.settingsNotifications),
-      (Icons.speed_outlined, l.settingsMonitoring, AppRoutes.settingsMonitoring),
+      (
+        Icons.palette_outlined,
+        l.settingsAppearance,
+        AppRoutes.settingsAppearance,
+      ),
+      (
+        Icons.notifications_outlined,
+        l.settingsNotifications,
+        AppRoutes.settingsNotifications,
+      ),
+      (
+        Icons.speed_outlined,
+        l.settingsMonitoring,
+        AppRoutes.settingsMonitoring,
+      ),
       (Icons.info_outline, l.settingsAbout, AppRoutes.settingsAbout),
     ];
 

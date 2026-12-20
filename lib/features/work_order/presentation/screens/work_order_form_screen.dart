@@ -60,8 +60,9 @@ class _WorkOrderFormScreenState extends ConsumerState<WorkOrderFormScreen> {
 
     await ref.read(workOrderControllerProvider.notifier).save(item);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.saved)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.saved)));
     context.pop();
   }
 

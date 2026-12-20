@@ -22,8 +22,11 @@ class AboutScreen extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 24),
-              Icon(Icons.monitor_heart_outlined,
-                  size: 72, color: theme.colorScheme.primary),
+              Icon(
+                Icons.monitor_heart_outlined,
+                size: 72,
+                color: theme.colorScheme.primary,
+              ),
               const SizedBox(height: 16),
               Text(l.appName, style: theme.textTheme.headlineSmall),
               Text('${l.version} $_version', style: theme.textTheme.bodyMedium),

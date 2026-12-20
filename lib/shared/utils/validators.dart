@@ -49,8 +49,10 @@ class Validators {
 
   /// Coordenada opcional: vacío es válido; si hay valor debe estar en [-max, max].
   /// Latitud: max = 90, longitud: max = 180.
-  static FormFieldValidator<String> coordinate(BuildContext context,
-      {required double max}) {
+  static FormFieldValidator<String> coordinate(
+    BuildContext context, {
+    required double max,
+  }) {
     final l = context.l10n;
     return (v) {
       if (v == null || v.trim().isEmpty) return null;

@@ -49,30 +49,30 @@ class Device {
   }
 
   factory Device.fromJson(Map<String, dynamic> json) => Device(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        location: json['location'] as String? ?? '',
-        type: DeviceType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => DeviceType.sensor,
-        ),
-        status: DeviceStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => DeviceStatus.offline,
-        ),
-        threshold: (json['threshold'] as num?)?.toDouble() ?? 80,
-        latitude: (json['latitude'] as num?)?.toDouble(),
-        longitude: (json['longitude'] as num?)?.toDouble(),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    location: json['location'] as String? ?? '',
+    type: DeviceType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => DeviceType.sensor,
+    ),
+    status: DeviceStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => DeviceStatus.offline,
+    ),
+    threshold: (json['threshold'] as num?)?.toDouble() ?? 80,
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'location': location,
-        'type': type.name,
-        'status': status.name,
-        'threshold': threshold,
-        'latitude': latitude,
-        'longitude': longitude,
-      };
+    'id': id,
+    'name': name,
+    'location': location,
+    'type': type.name,
+    'status': status.name,
+    'threshold': threshold,
+    'latitude': latitude,
+    'longitude': longitude,
+  };
 }

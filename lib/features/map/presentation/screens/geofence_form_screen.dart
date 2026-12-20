@@ -47,16 +47,19 @@ class _GeofenceFormScreenState extends ConsumerState<GeofenceFormScreen> {
       _existing = list.where((g) => g.id == id).firstOrNull;
     }
 
-    final lat = _existing?.latitude ??
+    final lat =
+        _existing?.latitude ??
         widget.initialPoint?.latitude ??
         MapDefaults.center.latitude;
-    final lng = _existing?.longitude ??
+    final lng =
+        _existing?.longitude ??
         widget.initialPoint?.longitude ??
         MapDefaults.center.longitude;
 
     _name = TextEditingController(text: _existing?.name ?? '');
     _radius = TextEditingController(
-        text: (_existing?.radiusMeters ?? 500).toStringAsFixed(0));
+      text: (_existing?.radiusMeters ?? 500).toStringAsFixed(0),
+    );
     _lat = TextEditingController(text: lat.toStringAsFixed(6));
     _lng = TextEditingController(text: lng.toStringAsFixed(6));
     _trigger = _existing?.trigger ?? GeofenceTrigger.exit;
@@ -90,8 +93,9 @@ class _GeofenceFormScreenState extends ConsumerState<GeofenceFormScreen> {
 
     await ref.read(geofencesControllerProvider.notifier).save(geofence);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.saved)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.saved)));
     context.pop();
   }
 
@@ -100,15 +104,19 @@ class _GeofenceFormScreenState extends ConsumerState<GeofenceFormScreen> {
     final l = context.l10n;
     final devices = ref.watch(devicesControllerProvider).value ?? <Device>[];
     // Si el dispositivo elegido ya no existe, vuelve a "todos".
-    final deviceValue = devices.any((d) => d.id == _deviceId) ? _deviceId : null;
+    final deviceValue = devices.any((d) => d.id == _deviceId)
+        ? _deviceId
+        : null;
 
     String? requiredCoordinate(String? v, double max) {
       final r = Validators.required(context)(v);
       return r ?? Validators.coordinate(context, max: max)(v);
     }
 
-    const coordKeyboard =
-        TextInputType.numberWithOptions(decimal: true, signed: true);
+    const coordKeyboard = TextInputType.numberWithOptions(
+      decimal: true,
+      signed: true,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -133,8 +141,9 @@ class _GeofenceFormScreenState extends ConsumerState<GeofenceFormScreen> {
                   controller: _radius,
                   label: l.geofenceRadius,
                   icon: Icons.radio_button_unchecked,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   validator: Validators.positiveNumber(context),
                 ),
                 const SizedBox(height: 16),
@@ -178,9 +187,14 @@ class _GeofenceFormScreenState extends ConsumerState<GeofenceFormScreen> {
                   decoration: InputDecoration(labelText: l.geofenceDevice),
                   items: [
                     DropdownMenuItem<String?>(
-                        value: null, child: Text(l.allDevices)),
+                      value: null,
+                      child: Text(l.allDevices),
+                    ),
                     for (final d in devices)
-                      DropdownMenuItem<String?>(value: d.id, child: Text(d.name)),
+                      DropdownMenuItem<String?>(
+                        value: d.id,
+                        child: Text(d.name),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _deviceId = v),
                 ),

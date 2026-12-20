@@ -81,10 +81,7 @@ abstract class PaginatedController<T> extends Notifier<PaginatedState<T>> {
         hasMore: result.hasMore,
       );
     } catch (e) {
-      state = state.copyWith(
-        initialLoading: false,
-        error: Failure.from(e),
-      );
+      state = state.copyWith(initialLoading: false, error: Failure.from(e));
     } finally {
       _busy = false;
     }

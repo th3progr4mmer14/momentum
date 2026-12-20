@@ -12,12 +12,16 @@ class Post {
   });
 
   factory Post.fromJson(Map<String, dynamic> json) => Post(
-        id: (json['id'] as num).toInt(),
-        userId: (json['userId'] as num?)?.toInt() ?? 0,
-        title: json['title']?.toString() ?? '',
-        body: json['body']?.toString() ?? '',
-      );
+    id: (json['id'] as num).toInt(),
+    userId: (json['userId'] as num?)?.toInt() ?? 0,
+    title: json['title']?.toString() ?? '',
+    body: json['body']?.toString() ?? '',
+  );
 
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'userId': userId, 'title': title, 'body': body};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'userId': userId,
+    'title': title,
+    'body': body,
+  };
 }

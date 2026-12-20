@@ -61,7 +61,7 @@ class LocalAlertRepository {
   }
 
   Future<void> saveAll(List<AlertItem> alerts) => _prefs.setString(
-        _key,
-        jsonEncode(alerts.map((a) => a.toJson()).toList()),
-      );
+    _key,
+    jsonEncode(alerts.map((a) => a.toJson()).toList()),
+  );
 }

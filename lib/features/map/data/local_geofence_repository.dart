@@ -37,7 +37,7 @@ class LocalGeofenceRepository {
   }
 
   Future<void> saveAll(List<Geofence> geofences) => _prefs.setString(
-        _key,
-        jsonEncode(geofences.map((g) => g.toJson()).toList()),
-      );
+    _key,
+    jsonEncode(geofences.map((g) => g.toJson()).toList()),
+  );
 }

@@ -6,9 +6,12 @@ import '../../../settings/presentation/providers/settings_controller.dart';
 
 /// Lecturas SIMULADAS. Cuando tengas datos reales (MQTT, WebSocket, REST con
 /// polling...) reemplaza el cuerpo de este provider; la UI no cambia.
-final liveMetricsProvider = StreamProvider.autoDispose<List<double>>((ref) async* {
-  final seconds =
-      ref.watch(settingsControllerProvider.select((s) => s.refreshSeconds));
+final liveMetricsProvider = StreamProvider.autoDispose<List<double>>((
+  ref,
+) async* {
+  final seconds = ref.watch(
+    settingsControllerProvider.select((s) => s.refreshSeconds),
+  );
 
   final rnd = Random();
   double next(double v) =>

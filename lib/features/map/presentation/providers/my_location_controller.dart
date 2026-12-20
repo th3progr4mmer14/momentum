@@ -64,18 +64,19 @@ class MyLocationController extends Notifier<MyLocationState> {
       }
 
       await _sub?.cancel();
-      _sub = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: 5, // metros mínimos entre actualizaciones
-        ),
-      ).listen(
-        (p) => state = MyLocationState(
-          status: MyLocationStatus.on,
-          position: LatLng(p.latitude, p.longitude),
-        ),
-        onError: (_) => state = const MyLocationState(),
-      );
+      _sub =
+          Geolocator.getPositionStream(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              distanceFilter: 5, // metros mínimos entre actualizaciones
+            ),
+          ).listen(
+            (p) => state = MyLocationState(
+              status: MyLocationStatus.on,
+              position: LatLng(p.latitude, p.longitude),
+            ),
+            onError: (_) => state = const MyLocationState(),
+          );
     } catch (_) {
       state = const MyLocationState();
     }
@@ -84,4 +85,5 @@ class MyLocationController extends Notifier<MyLocationState> {
 
 final myLocationControllerProvider =
     NotifierProvider.autoDispose<MyLocationController, MyLocationState>(
-        MyLocationController.new);
+      MyLocationController.new,
+    );

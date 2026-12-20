@@ -30,4 +30,5 @@ class DevicesController extends AsyncNotifier<List<Device>> {
 
 final devicesControllerProvider =
     AsyncNotifierProvider<DevicesController, List<Device>>(
-        DevicesController.new);
+      DevicesController.new,
+    );

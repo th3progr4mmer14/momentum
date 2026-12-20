@@ -5,20 +5,20 @@ import '../../domain/alert_item.dart';
 
 extension AlertSeverityX on AlertSeverity {
   String label(AppLocalizations l) => switch (this) {
-        AlertSeverity.info => l.severityInfo,
-        AlertSeverity.warning => l.severityWarning,
-        AlertSeverity.critical => l.severityCritical,
-      };
+    AlertSeverity.info => l.severityInfo,
+    AlertSeverity.warning => l.severityWarning,
+    AlertSeverity.critical => l.severityCritical,
+  };
 
   Color get color => switch (this) {
-        AlertSeverity.info => Colors.blue,
-        AlertSeverity.warning => Colors.orange,
-        AlertSeverity.critical => Colors.red,
-      };
+    AlertSeverity.info => Colors.blue,
+    AlertSeverity.warning => Colors.orange,
+    AlertSeverity.critical => Colors.red,
+  };
 
   IconData get icon => switch (this) {
-        AlertSeverity.info => Icons.info_outline,
-        AlertSeverity.warning => Icons.warning_amber_rounded,
-        AlertSeverity.critical => Icons.error_outline,
-      };
+    AlertSeverity.info => Icons.info_outline,
+    AlertSeverity.warning => Icons.warning_amber_rounded,
+    AlertSeverity.critical => Icons.error_outline,
+  };
 }

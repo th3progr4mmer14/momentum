@@ -14,11 +14,16 @@ class TrailsController extends Notifier<Map<String, List<LatLng>>> {
   @override
   Map<String, List<LatLng>> build() {
     final authed = ref.watch(
-        authControllerProvider.select((s) => s.status == AuthStatus.authenticated));
+      authControllerProvider.select(
+        (s) => s.status == AuthStatus.authenticated,
+      ),
+    );
     if (!authed) return {};
 
-    ref.listen<AsyncValue<Map<String, LatLng>>>(liveLocationsProvider,
-        (_, next) {
+    ref.listen<AsyncValue<Map<String, LatLng>>>(liveLocationsProvider, (
+      _,
+      next,
+    ) {
       final positions = next.value;
       if (positions == null) return;
 
@@ -42,4 +47,5 @@ class TrailsController extends Notifier<Map<String, List<LatLng>>> {
 
 final trailsControllerProvider =
     NotifierProvider<TrailsController, Map<String, List<LatLng>>>(
-        TrailsController.new);
+      TrailsController.new,
+    );

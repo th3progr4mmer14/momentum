@@ -30,4 +30,5 @@ class WorkOrderController extends AsyncNotifier<List<WorkOrderItem>> {
 
 final workOrderControllerProvider =
     AsyncNotifierProvider<WorkOrderController, List<WorkOrderItem>>(
-        WorkOrderController.new);
+      WorkOrderController.new,
+    );

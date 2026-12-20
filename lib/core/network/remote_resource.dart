@@ -56,11 +56,10 @@ class RemoteResource<T> {
     int limit = ApiConfig.defaultPageSize,
     Map<String, dynamic>? query,
   }) async {
-    final body = await client.get(path, query: {
-      pageParam: page,
-      limitParam: limit,
-      ...?query,
-    });
+    final body = await client.get(
+      path,
+      query: {pageParam: page, limitParam: limit, ...?query},
+    );
 
     final rawItems = _extractItems(body);
     final items = rawItems
@@ -74,9 +73,16 @@ class RemoteResource<T> {
 
     // Con total conocido se calcula exacto; si no, una página llena
     // sugiere que hay más.
-    final hasMore = total != null ? page * limit < total : items.length >= limit;
+    final hasMore = total != null
+        ? page * limit < total
+        : items.length >= limit;
 
-    return PagedResult(items: items, page: page, hasMore: hasMore, total: total);
+    return PagedResult(
+      items: items,
+      page: page,
+      hasMore: hasMore,
+      total: total,
+    );
   }
 
   Future<T> getById(String id) async {

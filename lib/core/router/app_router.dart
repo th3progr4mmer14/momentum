@@ -113,23 +113,31 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: 'new',
                   builder: (_, state) => GeofenceFormScreen(
-                    initialPoint:
-                        state.extra is LatLng ? state.extra as LatLng : null,
+                    initialPoint: state.extra is LatLng
+                        ? state.extra as LatLng
+                        : null,
                   ),
                 ),
                 GoRoute(
                   path: ':id',
                   builder: (_, state) => GeofenceFormScreen(
-                      geofenceId: state.pathParameters['id']),
+                    geofenceId: state.pathParameters['id'],
+                  ),
                 ),
               ],
             ),
           ],
         ),
       if (AppModules.reports)
-        GoRoute(path: AppRoutes.reports, builder: (_, _) => const ReportsScreen()),
+        GoRoute(
+          path: AppRoutes.reports,
+          builder: (_, _) => const ReportsScreen(),
+        ),
       if (AppModules.alerts)
-        GoRoute(path: AppRoutes.alerts, builder: (_, _) => const AlertsScreen()),
+        GoRoute(
+          path: AppRoutes.alerts,
+          builder: (_, _) => const AlertsScreen(),
+        ),
 
       if (AppModules.inventario)
         GoRoute(
@@ -137,7 +145,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           builder: (_, _) => const InventarioScreen(),
           routes: [
             // 'new' va antes que ':id' para que no lo confunda con un id.
-            GoRoute(path: 'new', builder: (_, _) => const InventarioFormScreen()),
+            GoRoute(
+              path: 'new',
+              builder: (_, _) => const InventarioFormScreen(),
+            ),
             GoRoute(
               path: ':id',
               builder: (_, state) =>
@@ -151,7 +162,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           builder: (_, _) => const WorkOrderScreen(),
           routes: [
             // 'new' va antes que ':id' para que no lo confunda con un id.
-            GoRoute(path: 'new', builder: (_, _) => const WorkOrderFormScreen()),
+            GoRoute(
+              path: 'new',
+              builder: (_, _) => const WorkOrderFormScreen(),
+            ),
             GoRoute(
               path: ':id',
               builder: (_, state) =>
@@ -170,12 +184,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SettingsScreen(),
         routes: [
           GoRoute(
-              path: 'appearance', builder: (_, _) => const AppearanceScreen()),
+            path: 'appearance',
+            builder: (_, _) => const AppearanceScreen(),
+          ),
           GoRoute(
-              path: 'notifications',
-              builder: (_, _) => const NotificationsScreen()),
+            path: 'notifications',
+            builder: (_, _) => const NotificationsScreen(),
+          ),
           GoRoute(
-              path: 'monitoring', builder: (_, _) => const MonitoringScreen()),
+            path: 'monitoring',
+            builder: (_, _) => const MonitoringScreen(),
+          ),
           GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
         ],
       ),

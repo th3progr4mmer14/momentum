@@ -33,10 +33,10 @@ class DashboardScreen extends ConsumerWidget {
     final alerts = ref.watch(alertsControllerProvider).value ?? <AlertItem>[];
     final metrics = ref.watch(liveMetricsProvider);
 
-    final online =
-        devices.where((d) => d.status == DeviceStatus.online).length;
-    final offline =
-        devices.where((d) => d.status == DeviceStatus.offline).length;
+    final online = devices.where((d) => d.status == DeviceStatus.online).length;
+    final offline = devices
+        .where((d) => d.status == DeviceStatus.offline)
+        .length;
     final activeAlerts = alerts.where((a) => !a.acknowledged).toList();
 
     return AppScaffold(
@@ -47,60 +47,64 @@ class DashboardScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSizes.md),
           children: [
-            Text(l.hello(user?.name ?? ''),
-                style: theme.textTheme.headlineSmall),
+            Text(
+              l.hello(user?.name ?? ''),
+              style: theme.textTheme.headlineSmall,
+            ),
             const SizedBox(height: AppSizes.md),
 
             // ---- KPIs ----
-            LayoutBuilder(builder: (context, box) {
-              final cols = box.maxWidth >= 700 ? 4 : 2;
-              final w = (box.maxWidth - (cols - 1) * AppSizes.md) / cols;
-              return Wrap(
-                spacing: AppSizes.md,
-                runSpacing: AppSizes.md,
-                children: [
-                  if (AppModules.devices) ...[
-                    SizedBox(
-                      width: w,
-                      child: KpiCard(
-                        icon: Icons.devices_other_outlined,
-                        label: l.totalDevices,
-                        value: '${devices.length}',
-                        color: theme.colorScheme.primary,
+            LayoutBuilder(
+              builder: (context, box) {
+                final cols = box.maxWidth >= 700 ? 4 : 2;
+                final w = (box.maxWidth - (cols - 1) * AppSizes.md) / cols;
+                return Wrap(
+                  spacing: AppSizes.md,
+                  runSpacing: AppSizes.md,
+                  children: [
+                    if (AppModules.devices) ...[
+                      SizedBox(
+                        width: w,
+                        child: KpiCard(
+                          icon: Icons.devices_other_outlined,
+                          label: l.totalDevices,
+                          value: '${devices.length}',
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
-                    ),
-                    SizedBox(
-                      width: w,
-                      child: KpiCard(
-                        icon: Icons.check_circle_outline,
-                        label: l.statusOnline,
-                        value: '$online',
-                        color: Colors.green,
+                      SizedBox(
+                        width: w,
+                        child: KpiCard(
+                          icon: Icons.check_circle_outline,
+                          label: l.statusOnline,
+                          value: '$online',
+                          color: Colors.green,
+                        ),
                       ),
-                    ),
-                    SizedBox(
-                      width: w,
-                      child: KpiCard(
-                        icon: Icons.portable_wifi_off,
-                        label: l.statusOffline,
-                        value: '$offline',
-                        color: Colors.grey,
+                      SizedBox(
+                        width: w,
+                        child: KpiCard(
+                          icon: Icons.portable_wifi_off,
+                          label: l.statusOffline,
+                          value: '$offline',
+                          color: Colors.grey,
+                        ),
                       ),
-                    ),
+                    ],
+                    if (AppModules.alerts)
+                      SizedBox(
+                        width: w,
+                        child: KpiCard(
+                          icon: Icons.notifications_active_outlined,
+                          label: l.activeAlerts,
+                          value: '${activeAlerts.length}',
+                          color: Colors.red,
+                        ),
+                      ),
                   ],
-                  if (AppModules.alerts)
-                    SizedBox(
-                      width: w,
-                      child: KpiCard(
-                        icon: Icons.notifications_active_outlined,
-                        label: l.activeAlerts,
-                        value: '${activeAlerts.length}',
-                        color: Colors.red,
-                      ),
-                    ),
-                ],
-              );
-            }),
+                );
+              },
+            ),
             const SizedBox(height: AppSizes.lg),
 
             // ---- Gráfica en vivo ----
@@ -113,8 +117,10 @@ class DashboardScreen extends ConsumerWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(l.liveReadings,
-                              style: theme.textTheme.titleMedium),
+                          child: Text(
+                            l.liveReadings,
+                            style: theme.textTheme.titleMedium,
+                          ),
                         ),
                         if (metrics.value != null)
                           Text(
@@ -147,8 +153,10 @@ class DashboardScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       ListTile(
-                        title: Text(l.recentAlerts,
-                            style: theme.textTheme.titleMedium),
+                        title: Text(
+                          l.recentAlerts,
+                          style: theme.textTheme.titleMedium,
+                        ),
                         trailing: TextButton(
                           onPressed: () => context.go(AppRoutes.alerts),
                           child: Text(l.viewAll),
@@ -161,8 +169,10 @@ class DashboardScreen extends ConsumerWidget {
                         ),
                       for (final a in activeAlerts.take(3))
                         ListTile(
-                          leading:
-                              Icon(a.severity.icon, color: a.severity.color),
+                          leading: Icon(
+                            a.severity.icon,
+                            color: a.severity.color,
+                          ),
                           title: Text(a.title),
                           subtitle: Text(a.deviceName),
                         ),

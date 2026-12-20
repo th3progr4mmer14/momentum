@@ -43,8 +43,9 @@ class _DeviceFormScreenState extends ConsumerState<DeviceFormScreen> {
     }
     _name = TextEditingController(text: _existing?.name ?? '');
     _location = TextEditingController(text: _existing?.location ?? '');
-    _threshold =
-        TextEditingController(text: (_existing?.threshold ?? 80).toString());
+    _threshold = TextEditingController(
+      text: (_existing?.threshold ?? 80).toString(),
+    );
     _lat = TextEditingController(text: _existing?.latitude?.toString() ?? '');
     _lng = TextEditingController(text: _existing?.longitude?.toString() ?? '');
     _type = _existing?.type ?? DeviceType.sensor;
@@ -89,8 +90,9 @@ class _DeviceFormScreenState extends ConsumerState<DeviceFormScreen> {
 
     await ref.read(devicesControllerProvider.notifier).save(device);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.saved)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.saved)));
     context.pop();
   }
 
@@ -110,8 +112,10 @@ class _DeviceFormScreenState extends ConsumerState<DeviceFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    const coordKeyboard =
-        TextInputType.numberWithOptions(decimal: true, signed: true);
+    const coordKeyboard = TextInputType.numberWithOptions(
+      decimal: true,
+      signed: true,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -170,8 +174,9 @@ class _DeviceFormScreenState extends ConsumerState<DeviceFormScreen> {
                   controller: _threshold,
                   label: l.deviceThreshold,
                   icon: Icons.speed_outlined,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   validator: Validators.number(context),
                 ),
                 const SizedBox(height: 16),

@@ -28,7 +28,9 @@ class GeofencesController extends AsyncNotifier<List<Geofence>> {
 
   Future<void> delete(String id) async {
     // Actualización inmediata (necesaria para Dismissible) y luego persiste.
-    final list = (state.value ?? <Geofence>[]).where((g) => g.id != id).toList();
+    final list = (state.value ?? <Geofence>[])
+        .where((g) => g.id != id)
+        .toList();
     state = AsyncData(list);
     await _repo.saveAll(list);
   }
@@ -36,4 +38,5 @@ class GeofencesController extends AsyncNotifier<List<Geofence>> {
 
 final geofencesControllerProvider =
     AsyncNotifierProvider<GeofencesController, List<Geofence>>(
-        GeofencesController.new);
+      GeofencesController.new,
+    );

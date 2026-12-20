@@ -81,8 +81,9 @@ class _WorkOrderTile extends ConsumerWidget {
       ),
       onDismissed: (_) {
         ref.read(workOrderControllerProvider.notifier).delete(item.id);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.deleted)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.deleted)));
       },
       child: Card(
         child: ListTile(

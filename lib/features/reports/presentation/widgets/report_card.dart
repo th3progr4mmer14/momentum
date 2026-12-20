@@ -53,10 +53,7 @@ class ReportCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(l.recordsCount(count), style: theme.textTheme.bodyMedium),
-            if (extra != null) ...[
-              const SizedBox(height: 4),
-              extra!,
-            ],
+            if (extra != null) ...[const SizedBox(height: 4), extra!],
             const SizedBox(height: 12),
             Row(
               children: [
