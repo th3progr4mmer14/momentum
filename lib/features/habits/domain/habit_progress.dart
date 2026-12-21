@@ -11,9 +11,18 @@ DateTime weekEnd(DateTime date) {
   return DateTime(start.year, start.month, start.day + 6);
 }
 
-/// Meta real según el tipo: los check siempre valen 1.
-int effectiveTarget(HabitType type, int target) {
-  if (type == HabitType.check) return 1;
+/// Máximo de días por semana para un check semanal.
+const int maxDaysPerWeek = 7;
+
+/// Meta real según tipo y periodo:
+/// - check diario: siempre 1.
+/// - check semanal: días por semana (1–7); cada día marcado cuenta 1.
+/// - count / duration: lo que diga [target] (mínimo 1; duration en minutos).
+int effectiveTarget(HabitType type, HabitPeriod period, int target) {
+  if (type == HabitType.check) {
+    if (period == HabitPeriod.daily) return 1;
+    return target.clamp(1, maxDaysPerWeek);
+  }
   return target < 1 ? 1 : target;
 }
 
@@ -22,7 +31,8 @@ class HabitProgress {
   final HabitType type;
   final HabitPeriod period;
 
-  /// Valor acumulado del periodo. Para check semanal = días marcados.
+  /// Valor acumulado del periodo. Para check semanal = días marcados
+  /// (cada día vale 0 o 1).
   final int value;
 
   /// Valor solo de hoy (lo que tocan los botones de la card).
@@ -36,7 +46,7 @@ class HabitProgress {
     required this.value,
     required this.todayValue,
     required int target,
-  }) : target = effectiveTarget(type, target);
+  }) : target = effectiveTarget(type, period, target);
 
   /// 0.0 – 1.0 (se topa en 1 aunque te pases de la meta).
   double get fraction {

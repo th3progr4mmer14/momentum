@@ -121,7 +121,7 @@ class HabitsController {
         icon: icon,
         type: type,
         period: period,
-        target: Value(effectiveTarget(type, target)),
+        target: Value(effectiveTarget(type, period, target)),
         unit: Value(unit),
         sortOrder: Value(sortOrder),
       ),
@@ -129,7 +129,9 @@ class HabitsController {
   }
 
   Future<void> update(Habit habit) => _dao.updateHabit(
-    habit.copyWith(target: effectiveTarget(habit.type, habit.target)),
+    habit.copyWith(
+      target: effectiveTarget(habit.type, habit.period, habit.target),
+    ),
   );
 
   Future<void> archive(int id) => _dao.archiveHabit(id);

@@ -235,7 +235,6 @@
   "habitTypeCount": "Contador",
   "habitTypeDuration": "Tiempo",
   "habitTarget": "Meta",
-  "habitTargetMinutes": "Meta (minutos)",
   "habitUnit": "Unidad (opcional)",
   "habitPeriod": "Periodo",
   "habitPeriodDaily": "Diario",
@@ -281,19 +280,9 @@
   "habitMarkDone": "Marcar como hecho",
   "habitMarkUndone": "Desmarcar",
   "habitAddOne": "Sumar 1",
-  "habitAddMinutes": "+{minutes} min",
-  "@habitAddMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "habitMinutesUnit": "min",
   "habitAdjustTitle": "Progreso de hoy",
   "habitSubtract": "Restar",
   "habitExactValue": "Valor exacto",
-  "habitExactMinutes": "Minutos exactos",
   "habitArchive": "Archivar",
   "habitArchiveTitle": "¿Archivar hábito?",
   "habitArchiveConfirm": "\"{name}\" dejará de aparecer en tu lista. Su historial se conserva.",
@@ -313,5 +302,40 @@
         "type": "String"
       }
     }
-  }
+  },
+  "habitProgressText": "{value} / {target}",
+  "@habitProgressText": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDaysProgress": "{value} / {target, plural, =1{1 día} other{{target} días}}",
+  "@habitDaysProgress": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "target": {
+        "type": "num"
+      }
+    }
+  },
+  "habitDaysPerWeek": "Días por semana",
+  "habitDaysPerWeekInvalid": "Escribe un número entre 1 y {max}",
+  "@habitDaysPerWeekInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "habitDurationTarget": "Meta de tiempo",
+  "habitHours": "Horas",
+  "habitMinutes": "Minutos",
+  "habitDurationRequired": "La meta debe ser mayor que 0"
 }

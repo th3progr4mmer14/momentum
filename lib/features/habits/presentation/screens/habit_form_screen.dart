@@ -11,6 +11,7 @@ import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../data/tables.dart';
+import '../../domain/habit_progress.dart';
 import '../habit_style.dart';
 import '../providers/habits_controller.dart';
 import '../widgets/habit_card.dart';
@@ -29,8 +30,12 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
+  // Meta de count y de check semanal (días por semana).
   late final TextEditingController _target;
   late final TextEditingController _unit;
+  // Meta de duration: se captura en horas + minutos y se guarda en minutos.
+  late final TextEditingController _hours;
+  late final TextEditingController _minutes;
   Habit? _existing;
   late String _icon;
   late int _color;
@@ -48,15 +53,29 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     }
     final e = _existing;
     _name = TextEditingController(text: e?.name ?? '');
-    _target = TextEditingController(text: e == null ? '' : '${e.target}');
-    _unit = TextEditingController(text: e?.unit ?? '');
+    final isDuration = e?.type == HabitType.duration;
+    final usesTarget =
+        e != null &&
+        (e.type == HabitType.count ||
+            (e.type == HabitType.check && e.period == HabitPeriod.weekly));
+    _target = TextEditingController(text: usesTarget ? '${e.target}' : '');
+    // La unidad solo aplica a count; en duration se ignora la que haya.
+    _unit = TextEditingController(
+      text: e?.type == HabitType.count ? (e?.unit ?? '') : '',
+    );
+    _hours = TextEditingController(
+      text: isDuration ? '${e!.target ~/ 60}' : '',
+    );
+    _minutes = TextEditingController(
+      text: isDuration ? '${e!.target % 60}' : '',
+    );
     _icon = habitIcons.containsKey(e?.icon) ? e!.icon : defaultHabitIcon;
     _color = e?.color ?? habitColors.first.toARGB32();
     _type = e?.type ?? HabitType.check;
     _period = e?.period ?? HabitPeriod.daily;
 
     // La vista previa se actualiza mientras escribes.
-    for (final c in [_name, _target, _unit]) {
+    for (final c in [_name, _target, _unit, _hours, _minutes]) {
       c.addListener(_refresh);
     }
   }
@@ -68,31 +87,66 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     _name.dispose();
     _target.dispose();
     _unit.dispose();
+    _hours.dispose();
+    _minutes.dispose();
     super.dispose();
   }
 
-  void _setType(HabitType type) {
-    final minutes = context.l10n.habitMinutesUnit;
-    setState(() {
-      // "min" por defecto en Tiempo; se quita si cambias a otro tipo.
-      if (type == HabitType.duration && _unit.text.trim().isEmpty) {
-        _unit.text = minutes;
-      } else if (_type == HabitType.duration &&
-          type != HabitType.duration &&
-          _unit.text.trim() == minutes) {
-        _unit.text = '';
-      }
-      _type = type;
-    });
+  static int? _parseOrZero(String text) {
+    final t = text.trim();
+    if (t.isEmpty) return 0;
+    return int.tryParse(t);
   }
 
-  int get _targetValue =>
-      _type == HabitType.check ? 1 : (int.tryParse(_target.text.trim()) ?? 1);
+  /// Minutos de la meta de duration (null si algún campo es inválido).
+  int? get _durationMinutes {
+    final h = _parseOrZero(_hours.text);
+    final m = _parseOrZero(_minutes.text);
+    if (h == null || m == null) return null;
+    return h * 60 + m;
+  }
 
+  bool get _isWeeklyCheck =>
+      _type == HabitType.check && _period == HabitPeriod.weekly;
+
+  int get _targetValue {
+    final raw = switch (_type) {
+      HabitType.check when !_isWeeklyCheck => 1,
+      HabitType.duration => _durationMinutes ?? 1,
+      _ => int.tryParse(_target.text.trim()) ?? 1,
+    };
+    return effectiveTarget(_type, _period, raw);
+  }
+
+  /// Solo count tiene unidad libre; duration siempre es en minutos.
   String? get _unitValue {
-    if (_type == HabitType.check) return null;
+    if (_type != HabitType.count) return null;
     final u = _unit.text.trim();
     return u.isEmpty ? null : u;
+  }
+
+  String? _validateDaysPerWeek(String? v) {
+    final n = int.tryParse(v?.trim() ?? '');
+    if (n == null || n < 1 || n > maxDaysPerWeek) {
+      return context.l10n.habitDaysPerWeekInvalid(maxDaysPerWeek);
+    }
+    return null;
+  }
+
+  String? _validateHours(String? v) {
+    final l = context.l10n;
+    final h = _parseOrZero(v ?? '');
+    if (h == null || h < 0) return l.invalidNumber;
+    // El total > 0 se reporta aquí (un solo mensaje para los dos campos).
+    final total = _durationMinutes;
+    if (total != null && total <= 0) return l.habitDurationRequired;
+    return null;
+  }
+
+  String? _validateMinutes(String? v) {
+    final m = _parseOrZero(v ?? '');
+    if (m == null || m < 0 || m > 59) return context.l10n.invalidNumber;
+    return null;
   }
 
   Habit _draft(String fallbackName) {
@@ -176,6 +230,76 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     final text = v?.trim() ?? '';
     if (text.isEmpty) return l.fieldRequired;
     return null;
+  }
+
+  /// Meta según tipo y periodo. Va después del periodo porque el check
+  /// solo pide meta si es semanal.
+  List<Widget> _goalFields(AppLocalizations l, TextStyle? sectionStyle) {
+    switch (_type) {
+      case HabitType.check:
+        if (!_isWeeklyCheck) return const [];
+        return [
+          const SizedBox(height: 24),
+          AppTextField(
+            controller: _target,
+            label: l.habitDaysPerWeek,
+            icon: Icons.event_repeat,
+            keyboardType: TextInputType.number,
+            validator: _validateDaysPerWeek,
+          ),
+        ];
+      case HabitType.count:
+        return [
+          const SizedBox(height: 24),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: _target,
+                  label: l.habitTarget,
+                  icon: Icons.flag_outlined,
+                  keyboardType: TextInputType.number,
+                  validator: Validators.positiveInteger(context),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppTextField(controller: _unit, label: l.habitUnit),
+              ),
+            ],
+          ),
+        ];
+      case HabitType.duration:
+        return [
+          const SizedBox(height: 24),
+          Text(l.habitDurationTarget, style: sectionStyle),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: _hours,
+                  label: l.habitHours,
+                  icon: Icons.timer_outlined,
+                  keyboardType: TextInputType.number,
+                  validator: _validateHours,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppTextField(
+                  controller: _minutes,
+                  label: l.habitMinutes,
+                  keyboardType: TextInputType.number,
+                  validator: _validateMinutes,
+                ),
+              ),
+            ],
+          ),
+        ];
+    }
   }
 
   @override
@@ -269,34 +393,8 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                     ),
                   ],
                   selected: {_type},
-                  onSelectionChanged: (s) => _setType(s.first),
+                  onSelectionChanged: (s) => setState(() => _type = s.first),
                 ),
-                if (_type != HabitType.check) ...[
-                  const SizedBox(height: 16),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: AppTextField(
-                          controller: _target,
-                          label: _type == HabitType.duration
-                              ? l.habitTargetMinutes
-                              : l.habitTarget,
-                          icon: Icons.flag_outlined,
-                          keyboardType: TextInputType.number,
-                          validator: Validators.positiveInteger(context),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: AppTextField(
-                          controller: _unit,
-                          label: l.habitUnit,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
                 const SizedBox(height: 24),
                 Text(l.habitPeriod, style: sectionStyle),
                 const SizedBox(height: 8),
@@ -317,6 +415,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                   selected: {_period},
                   onSelectionChanged: (s) => setState(() => _period = s.first),
                 ),
+                ..._goalFields(l, sectionStyle),
                 const SizedBox(height: 32),
                 PrimaryButton(
                   label: l.save,
@@ -356,8 +455,7 @@ class _IconPicker extends StatelessWidget {
         maxCrossAxisExtent: 56,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-      ),
-      itemBuilder: (context, i) {
+      ),     itemBuilder: (context, i) {
         final e = entries[i];
         final isSelected = e.key == selected;
         return Semantics(

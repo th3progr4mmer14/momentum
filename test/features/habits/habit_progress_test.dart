@@ -58,7 +58,7 @@ void main() {
       expect(p1.doneToday, isTrue);
     });
 
-    test('la meta siempre es 1 aunque venga otra', () {
+    test('diario: la meta siempre es 1 aunque venga otra', () {
       final p = progress(
         HabitType.check,
         HabitPeriod.daily,
@@ -69,15 +69,78 @@ void main() {
       expect(p.isCompleted, isTrue);
     });
 
-    test('semanal: cuenta lo de la semana, no solo hoy', () {
+    test('semanal: la meta son días por semana (gym 3 días)', () {
+      // 2 días marcados en la semana, hoy no.
       final p = progress(
         HabitType.check,
         HabitPeriod.weekly,
+        target: 3,
         today: 0,
-        week: 1,
+        week: 2,
       );
-      expect(p.isCompleted, isTrue);
+      expect(p.target, 3);
+      expect(p.value, 2);
+      expect(p.fraction, closeTo(2 / 3, 1e-9));
+      expect(p.isCompleted, isFalse);
       expect(p.doneToday, isFalse);
+    });
+
+    test('semanal: se cumple cuando los días marcados >= meta', () {
+      final exact = progress(
+        HabitType.check,
+        HabitPeriod.weekly,
+        target: 3,
+        today: 1,
+        week: 3,
+      );
+      expect(exact.isCompleted, isTrue);
+      expect(exact.fraction, 1);
+
+      final more = progress(
+        HabitType.check,
+        HabitPeriod.weekly,
+        target: 3,
+        today: 1,
+        week: 5,
+      );
+      expect(more.isCompleted, isTrue);
+      expect(more.fraction, 1);
+    });
+
+    test('semanal: marcar hoy el día que faltaba cumple la meta', () {
+      final before = progress(
+        HabitType.check,
+        HabitPeriod.weekly,
+        target: 3,
+        today: 0,
+        week: 2,
+      );
+      final after = before.withToday(1);
+      expect(before.isCompleted, isFalse);
+      expect(after.value, 3);
+      expect(after.isCompleted, isTrue);
+
+      // Y desmarcarlo lo regresa.
+      expect(after.withToday(0).isCompleted, isFalse);
+    });
+  });
+
+  group('effectiveTarget', () {
+    test('check diario siempre 1', () {
+      expect(effectiveTarget(HabitType.check, HabitPeriod.daily, 4), 1);
+      expect(effectiveTarget(HabitType.check, HabitPeriod.daily, 0), 1);
+    });
+
+    test('check semanal entre 1 y 7 días', () {
+      expect(effectiveTarget(HabitType.check, HabitPeriod.weekly, 3), 3);
+      expect(effectiveTarget(HabitType.check, HabitPeriod.weekly, 0), 1);
+      expect(effectiveTarget(HabitType.check, HabitPeriod.weekly, 10), 7);
+    });
+
+    test('count y duration respetan la meta (mínimo 1)', () {
+      expect(effectiveTarget(HabitType.count, HabitPeriod.weekly, 200), 200);
+      expect(effectiveTarget(HabitType.duration, HabitPeriod.daily, 165), 165);
+      expect(effectiveTarget(HabitType.duration, HabitPeriod.daily, 0), 1);
     });
   });
 

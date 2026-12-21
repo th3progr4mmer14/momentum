@@ -3,33 +3,39 @@ import 'package:flutter/material.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../data/tables.dart';
+import '../../domain/format_minutes.dart';
 import '../../domain/habit_progress.dart';
 import '../habit_style.dart';
 
 /// Minutos que suma el botón rápido de los hábitos de tiempo.
 const int habitDurationStep = 15;
 
-/// Texto de progreso: "Hecho", "3 / 8 vasos", "45 / 180 min",
-/// "120 / 200 páginas esta semana"...
+/// Texto de progreso: "Hecho", "3 / 8 vasos", "1h 15m / 2h",
+/// "120 / 200 páginas esta semana", "2 / 3 días esta semana"...
 String habitProgressLabel(
   AppLocalizations l,
   Habit habit,
   HabitProgress progress,
 ) {
   final unit = habit.unit?.trim() ?? '';
+  final weekly = habit.period == HabitPeriod.weekly;
   final base = switch (habit.type) {
+    HabitType.check when weekly => l.habitDaysProgress(
+      progress.value,
+      progress.target,
+    ),
     HabitType.check => progress.isCompleted ? l.habitDone : l.habitPending,
     HabitType.count =>
       unit.isEmpty
           ? l.habitProgressValue(progress.value, progress.target)
           : l.habitProgressValueUnit(progress.value, progress.target, unit),
-    HabitType.duration => l.habitProgressValueUnit(
-      progress.value,
-      progress.target,
-      unit.isEmpty ? l.habitMinutesUnit : unit,
+    // Siempre en minutos: una unidad guardada (de versiones viejas) se ignora.
+    HabitType.duration => l.habitProgressText(
+      formatMinutes(progress.value),
+      formatMinutes(progress.target),
     ),
   };
-  return habit.period == HabitPeriod.weekly ? l.habitThisWeek(base) : base;
+  return weekly ? l.habitThisWeek(base) : base;
 }
 
 /// Card de un hábito. La usan la lista y la vista previa del formulario.
@@ -227,7 +233,7 @@ class _ActionButton extends StatelessWidget {
 
     final label = habit.type == HabitType.count
         ? '+1'
-        : l.habitAddMinutes(habitDurationStep);
+        : '+${formatMinutes(habitDurationStep)}';
     return Tooltip(
       message: habit.type == HabitType.count ? l.habitAddOne : label,
       child: FilledButton.tonal(
