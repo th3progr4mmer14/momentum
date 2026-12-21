@@ -13,8 +13,10 @@ import '../../../../shared/widgets/primary_button.dart';
 import '../../data/tables.dart';
 import '../../domain/habit_progress.dart';
 import '../habit_style.dart';
+import '../providers/habit_stats_providers.dart';
 import '../providers/habits_controller.dart';
 import '../widgets/habit_card.dart';
+import '../widgets/habit_stats_section.dart';
 
 /// Sirve para crear (habitId == null) y para editar.
 class HabitFormScreen extends ConsumerStatefulWidget {
@@ -315,6 +317,10 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       ref.watch(todayValuesProvider).value ?? const {},
       ref.watch(weekValuesProvider).value ?? const {},
     );
+    final id = _existing?.id;
+    final streak = id == null
+        ? 0
+        : ref.watch(habitStreaksProvider.select((m) => m[id]?.current ?? 0));
 
     return Scaffold(
       appBar: AppBar(
@@ -336,6 +342,10 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_existing != null) ...[
+                  HabitStatsSection(habitId: _existing!.id),
+                  const SizedBox(height: 24),
+                ],
                 Text(l.habitPreview, style: sectionStyle),
                 const SizedBox(height: 8),
                 // Solo visual: los botones no hacen nada aquí.
@@ -343,6 +353,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                   child: HabitCard(
                     habit: draft,
                     progress: preview,
+                    streak: streak,
                     onAction: () {},
                     onActionLongPress: () {},
                   ),
@@ -455,7 +466,8 @@ class _IconPicker extends StatelessWidget {
         maxCrossAxisExtent: 56,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-      ),     itemBuilder: (context, i) {
+      ),
+      itemBuilder: (context, i) {
         final e = entries[i];
         final isSelected = e.key == selected;
         return Semantics(

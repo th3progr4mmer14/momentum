@@ -11,6 +11,7 @@ import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/devices/presentation/screens/device_form_screen.dart';
 import '../../features/devices/presentation/screens/devices_screen.dart';
 import '../../features/habits/presentation/screens/habit_form_screen.dart';
+import '../../features/habits/presentation/screens/habit_stats_screen.dart';
 import '../../features/habits/presentation/screens/habits_screen.dart';
 import '../../features/map/presentation/screens/geofence_form_screen.dart';
 import '../../features/map/presentation/screens/geofences_screen.dart';
@@ -88,8 +89,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: AppRoutes.habits,
           builder: (_, _) => const HabitsScreen(),
           routes: [
-            // 'new' va antes que ':id' para que no lo confunda con un id.
+            // 'new' y 'stats' van antes que ':id' para que no los confunda
+            // con un id.
             GoRoute(path: 'new', builder: (_, _) => const HabitFormScreen()),
+            GoRoute(path: 'stats', builder: (_, _) => const HabitStatsScreen()),
             GoRoute(
               path: ':id',
               builder: (_, state) => HabitFormScreen(

@@ -10,6 +10,7 @@ import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../data/tables.dart';
+import '../providers/habit_stats_providers.dart';
 import '../providers/habits_controller.dart';
 import '../widgets/habit_adjust_sheet.dart';
 import '../widgets/habit_card.dart';
@@ -34,6 +35,13 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     return AppScaffold(
       title: l.navHabits,
       currentRoute: AppRoutes.habits,
+      actions: [
+        IconButton(
+          tooltip: l.habitStatsTitle,
+          icon: const Icon(Icons.insights_outlined),
+          onPressed: () => context.push(AppRoutes.habitStats),
+        ),
+      ],
       floatingActionButton: FloatingActionButton(
         tooltip: l.habitAdd,
         onPressed: () => context.push(AppRoutes.habitNew),
@@ -133,6 +141,9 @@ class _HabitTile extends ConsumerWidget {
     final l = context.l10n;
     final habit = item.habit;
     final ctrl = ref.read(habitsControllerProvider);
+    final streak = ref.watch(
+      habitStreaksProvider.select((m) => m[habit.id]?.current ?? 0),
+    );
 
     return Dismissible(
       key: ValueKey(habit.id),
@@ -166,6 +177,7 @@ class _HabitTile extends ConsumerWidget {
       child: HabitCard(
         habit: habit,
         progress: item.progress,
+        streak: streak,
         onTap: () => context.push(AppRoutes.habitEdit(habit.id)),
         onAction: () => _onAction(ctrl),
         onActionLongPress: habit.type == HabitType.check

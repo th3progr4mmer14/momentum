@@ -193,5 +193,44 @@
   "habitDurationTarget": "Time goal",
   "habitHours": "Hours",
   "habitMinutes": "Minutes",
-  "habitDurationRequired": "The goal must be greater than 0"
+  "habitDurationRequired": "The goal must be greater than 0",
+  "habitStatsTitle": "Year in review",
+  "habitCurrentStreak": "Current streak",
+  "habitBestStreak": "Best streak",
+  "habitYearCompletion": "{year} completion",
+  "@habitYearCompletion": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "habitStreakDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@habitStreakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitStreakWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@habitStreakWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitStreakTooltip": "Current streak: {streak}",
+  "@habitStreakTooltip": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "habitHeatmapLess": "Less",
+  "habitHeatmapMore": "More",
+  "habitPrevYear": "Previous year",
+  "habitNextYear": "Next year"
 }

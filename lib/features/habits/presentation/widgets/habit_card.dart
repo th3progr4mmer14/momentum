@@ -6,6 +6,7 @@ import '../../data/tables.dart';
 import '../../domain/format_minutes.dart';
 import '../../domain/habit_progress.dart';
 import '../habit_style.dart';
+import 'habit_streak_badge.dart';
 
 /// Minutos que suma el botón rápido de los hábitos de tiempo.
 const int habitDurationStep = 15;
@@ -50,6 +51,9 @@ class HabitCard extends StatelessWidget {
   /// Pulsación larga en el botón (count / duration): ajuste exacto.
   final VoidCallback? onActionLongPress;
 
+  /// Racha actual; con 0 no se muestra.
+  final int streak;
+
   const HabitCard({
     super.key,
     required this.habit,
@@ -57,6 +61,7 @@ class HabitCard extends StatelessWidget {
     this.onTap,
     this.onAction,
     this.onActionLongPress,
+    this.streak = 0,
   });
 
   @override
@@ -98,11 +103,24 @@ class HabitCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      habit.name,
-                      style: theme.textTheme.titleMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            habit.name,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (streak > 0) ...[
+                          const SizedBox(width: 8),
+                          HabitStreakBadge(
+                            streak: streak,
+                            period: habit.period,
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

@@ -337,5 +337,44 @@
   "habitDurationTarget": "Meta de tiempo",
   "habitHours": "Horas",
   "habitMinutes": "Minutos",
-  "habitDurationRequired": "La meta debe ser mayor que 0"
+  "habitDurationRequired": "La meta debe ser mayor que 0",
+  "habitStatsTitle": "Resumen del año",
+  "habitCurrentStreak": "Racha actual",
+  "habitBestStreak": "Mejor racha",
+  "habitYearCompletion": "Cumplimiento {year}",
+  "@habitYearCompletion": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "habitStreakDays": "{count, plural, =1{1 día} other{{count} días}}",
+  "@habitStreakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitStreakWeeks": "{count, plural, =1{1 semana} other{{count} semanas}}",
+  "@habitStreakWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitStreakTooltip": "Racha actual: {streak}",
+  "@habitStreakTooltip": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "habitHeatmapLess": "Menos",
+  "habitHeatmapMore": "Más",
+  "habitPrevYear": "Año anterior",
+  "habitNextYear": "Año siguiente"
 }

@@ -10,8 +10,6 @@ import '../../data/habits_dao.dart';
 import '../../data/tables.dart';
 import '../../domain/habit_progress.dart';
 
-/// Hoy a medianoche. Se recalcula solo al cambiar de día.
-/// En tests se sobreescribe con overrideWithValue.
 final todayProvider = Provider<DateTime>((ref) {
   final now = DateTime.now();
   final tomorrow = DateTime(now.year, now.month, now.day + 1);
@@ -23,12 +21,10 @@ final todayProvider = Provider<DateTime>((ref) {
   return DateTime(now.year, now.month, now.day);
 });
 
-/// Hábitos no archivados.
 final activeHabitsProvider = StreamProvider<List<Habit>>(
   (ref) => ref.watch(habitsDaoProvider).watchActiveHabits(),
 );
 
-/// Suma los valores de los logs por hábito.
 Map<int, int> _sumByHabit(List<HabitLog> logs) {
   final map = <int, int>{};
   for (final log in logs) {
@@ -37,7 +33,6 @@ Map<int, int> _sumByHabit(List<HabitLog> logs) {
   return map;
 }
 
-/// Progreso de HOY por hábito: habitId -> valor.
 final todayValuesProvider = StreamProvider<Map<int, int>>((ref) {
   final today = dayKey(ref.watch(todayProvider));
   return ref
@@ -46,7 +41,6 @@ final todayValuesProvider = StreamProvider<Map<int, int>>((ref) {
       .map(_sumByHabit);
 });
 
-/// Progreso acumulado de la semana actual (lunes a domingo): habitId -> valor.
 final weekValuesProvider = StreamProvider<Map<int, int>>((ref) {
   final today = ref.watch(todayProvider);
   return ref

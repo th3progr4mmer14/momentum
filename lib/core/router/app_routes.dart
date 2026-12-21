@@ -6,6 +6,7 @@ class AppRoutes {
 
   static const habits = '/habits';
   static const habitNew = '/habits/new';
+  static const habitStats = '/habits/stats';
   static String habitEdit(int id) => '/habits/$id';
 
   static const dashboard = '/dashboard';
