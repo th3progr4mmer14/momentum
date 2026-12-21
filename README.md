@@ -253,3 +253,66 @@ flutter analyze                       # revisar antes de cada commit
 dart fix --apply                      # arreglos automáticos de estilo
 flutter run -d linux                  # o el id que muestre `flutter devices`
 ```
+
+---
+
+## 7. Instalar en iPhone con SideStore
+
+Con una cuenta gratis de Apple, una app instalada desde Xcode caduca a los 7 días.
+**SideStore** la vuelve a firmar sola desde el iPhone antes de que caduque, sin Mac.
+
+### Requisitos
+
+- iPhone con **Modo de desarrollador** activado: *Ajustes → Privacidad y seguridad →
+  Modo de desarrollador* (si no aparece, conecta el iPhone a la Mac con Xcode abierto
+  una vez). El iPhone se reinicia para activarlo.
+- **LocalDevVPN** instalada desde la App Store (SideStore la usa para firmar desde el
+  propio iPhone).
+- **iloader** en la Mac (`/Applications/iloader.app`), descargado solo de
+  [github.com/nab138/iloader/releases](https://github.com/nab138/iloader/releases).
+  Instala SideStore y genera el *pairing file*.
+- Tu Apple ID (gratis). Se escribe solo en iloader y en SideStore.
+
+### Pasos (primera vez)
+
+1. **Respalda tus datos** en la versión actual de Momentum (la de Xcode):
+   *Ajustes → Datos → Exportar respaldo → Guardar en Archivos*.
+2. Genera el `.ipa` en la Mac:
+   ```bash
+   ./tool/build_ipa.sh   # deja build/ipa/Momentum.ipa
+   ```
+3. Conecta el iPhone a la Mac por cable, desbloquéalo y acepta *Confiar en esta computadora*.
+4. Abre **iloader**, inicia sesión con tu Apple ID, elige tu iPhone e instala **SideStore**
+   (iloader también deja el pairing file en el iPhone).
+5. En el iPhone: *Ajustes → General → VPN y gestión de dispositivos* → confía en el perfil
+   de desarrollador con tu Apple ID.
+6. Abre **LocalDevVPN** y conéctala.
+7. Abre **SideStore** e inicia sesión con el mismo Apple ID.
+8. Pasa `build/ipa/Momentum.ipa` al iPhone (AirDrop → *Guardar en Archivos*, o iCloud Drive).
+9. En SideStore: *Mis apps → +* → elige `Momentum.ipa`.
+10. Abre Momentum → *Ajustes → Datos → Importar respaldo* → elige el respaldo del paso 1.
+11. Cuando confirmes que todo está, borra la Momentum vieja (la de Xcode).
+
+### Actualizar la app
+
+```bash
+./tool/build_ipa.sh
+```
+
+Pasa el nuevo `build/ipa/Momentum.ipa` al iPhone y en SideStore vuelve a instalarlo
+(*Mis apps → +*). Se instala encima y **conserva los datos**. Por si acaso, exporta un
+respaldo antes.
+
+### Avisos
+
+- **LocalDevVPN encendida:** SideStore solo puede refrescar (volver a firmar) con la VPN
+  conectada. Si se apaga y pasan los 7 días, la app deja de abrir (los datos no se
+  pierden: refresca en SideStore y vuelve a abrir).
+- **Actualizar iOS puede invalidar el pairing file.** Si SideStore deja de refrescar
+  después de una actualización, conecta el iPhone a la Mac y genera el pairing file de
+  nuevo con iloader.
+- **Límite de 3 apps** activas con cuenta gratis, y SideStore cuenta como una. Las que
+  instales desde Xcode con la misma cuenta también cuentan.
+- **La Momentum de SideStore es otra app** que la de Xcode (SideStore cambia el bundle id),
+  así que tiene su propia base de datos: los datos se pasan con *Exportar / Importar
+  respaldo*, no se comparten.
