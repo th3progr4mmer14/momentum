@@ -4,6 +4,10 @@ class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
 
+  static const habits = '/habits';
+  static const habitNew = '/habits/new';
+  static String habitEdit(int id) => '/habits/$id';
+
   static const dashboard = '/dashboard';
 
   static const devices = '/devices';

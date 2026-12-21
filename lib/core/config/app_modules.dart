@@ -17,6 +17,7 @@ class AppModules {
   static const bool requireLogin = false;
 
   // ---- Interruptores (edita aquí) ----
+  static const bool enableHabits = true;
   static const bool enableDashboard = false;
   static const bool enableDevices = false;
   static const bool enableAlerts = false;
@@ -28,6 +29,7 @@ class AppModules {
   static const bool enableInventario = false;
 
   // ---- Valores efectivos (úsalos en el código, no los de arriba) ----
+  static const bool habits = enableHabits;
   static const bool dashboard = enableDashboard;
   static const bool devices = enableDevices;
   static const bool alerts = enableAlerts;

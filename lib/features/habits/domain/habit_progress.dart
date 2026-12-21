@@ -1,0 +1,80 @@
+import '../data/tables.dart';
+
+/// Lunes de la semana de [date], a medianoche (semana lunes-domingo).
+/// Se construye con DateTime(y, m, d) para no depender de horas (DST).
+DateTime weekStart(DateTime date) =>
+    DateTime(date.year, date.month, date.day - (date.weekday - 1));
+
+/// Domingo de la semana de [date], a medianoche.
+DateTime weekEnd(DateTime date) {
+  final start = weekStart(date);
+  return DateTime(start.year, start.month, start.day + 6);
+}
+
+/// Meta real según el tipo: los check siempre valen 1.
+int effectiveTarget(HabitType type, int target) {
+  if (type == HabitType.check) return 1;
+  return target < 1 ? 1 : target;
+}
+
+/// Progreso de un hábito en su periodo (hoy o la semana actual).
+class HabitProgress {
+  final HabitType type;
+  final HabitPeriod period;
+
+  /// Valor acumulado del periodo. Para check semanal = días marcados.
+  final int value;
+
+  /// Valor solo de hoy (lo que tocan los botones de la card).
+  final int todayValue;
+
+  final int target;
+
+  HabitProgress({
+    required this.type,
+    required this.period,
+    required this.value,
+    required this.todayValue,
+    required int target,
+  }) : target = effectiveTarget(type, target);
+
+  /// 0.0 – 1.0 (se topa en 1 aunque te pases de la meta).
+  double get fraction {
+    final f = value / target;
+    return f > 1 ? 1 : (f < 0 ? 0 : f);
+  }
+
+  bool get isCompleted => value >= target;
+
+  /// ¿Hoy está marcado? (solo tiene sentido para check).
+  bool get doneToday => todayValue > 0;
+
+  /// Cómo quedaría el progreso si hoy pasa a valer [newTodayValue].
+  HabitProgress withToday(int newTodayValue) {
+    final safe = newTodayValue < 0 ? 0 : newTodayValue;
+    return HabitProgress(
+      type: type,
+      period: period,
+      value: value - todayValue + safe,
+      todayValue: safe,
+      target: target,
+    );
+  }
+
+  /// Arma el progreso a partir de los valores sumados por hábito.
+  factory HabitProgress.of({
+    required HabitType type,
+    required HabitPeriod period,
+    required int target,
+    required int todayValue,
+    required int weekValue,
+  }) {
+    return HabitProgress(
+      type: type,
+      period: period,
+      value: period == HabitPeriod.weekly ? weekValue : todayValue,
+      todayValue: todayValue,
+      target: target,
+    );
+  }
+}

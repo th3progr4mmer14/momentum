@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_modules.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
@@ -24,11 +25,13 @@ class SettingsScreen extends StatelessWidget {
         l.settingsNotifications,
         AppRoutes.settingsNotifications,
       ),
-      (
-        Icons.speed_outlined,
-        l.settingsMonitoring,
-        AppRoutes.settingsMonitoring,
-      ),
+      // Solo tiene sentido con dispositivos o alertas.
+      if (AppModules.devices || AppModules.alerts)
+        (
+          Icons.speed_outlined,
+          l.settingsMonitoring,
+          AppRoutes.settingsMonitoring,
+        ),
       (Icons.info_outline, l.settingsAbout, AppRoutes.settingsAbout),
     ];
 

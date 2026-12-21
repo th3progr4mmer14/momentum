@@ -10,6 +10,8 @@ import '../../features/authentication/presentation/screens/splash_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/devices/presentation/screens/device_form_screen.dart';
 import '../../features/devices/presentation/screens/devices_screen.dart';
+import '../../features/habits/presentation/screens/habit_form_screen.dart';
+import '../../features/habits/presentation/screens/habits_screen.dart';
 import '../../features/map/presentation/screens/geofence_form_screen.dart';
 import '../../features/map/presentation/screens/geofences_screen.dart';
 import '../../features/map/presentation/screens/map_screen.dart';
@@ -36,6 +38,7 @@ class _RouterRefresh extends ChangeNotifier {
 /// activos (Ajustes siempre existe).
 String _homeRoute() {
   final candidates = <(bool, String)>[
+    (AppModules.habits, AppRoutes.habits),
     (AppModules.dashboard, AppRoutes.dashboard),
     (AppModules.devices, AppRoutes.devices),
     (AppModules.alerts, AppRoutes.alerts),
@@ -80,6 +83,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
 
       // ---- Módulos (se activan en core/config/app_modules.dart) ----
+      if (AppModules.habits)
+        GoRoute(
+          path: AppRoutes.habits,
+          builder: (_, _) => const HabitsScreen(),
+          routes: [
+            // 'new' va antes que ':id' para que no lo confunda con un id.
+            GoRoute(path: 'new', builder: (_, _) => const HabitFormScreen()),
+            GoRoute(
+              path: ':id',
+              builder: (_, state) => HabitFormScreen(
+                habitId: int.tryParse(state.pathParameters['id'] ?? ''),
+              ),
+            ),
+          ],
+        ),
       if (AppModules.dashboard)
         GoRoute(
           path: AppRoutes.dashboard,

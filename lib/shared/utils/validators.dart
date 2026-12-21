@@ -38,6 +38,16 @@ class Validators {
     };
   }
 
+  /// Entero obligatorio mayor que 0.
+  static FormFieldValidator<String> positiveInteger(BuildContext context) {
+    final l = context.l10n;
+    return (v) {
+      if (v == null || v.trim().isEmpty) return l.fieldRequired;
+      final n = int.tryParse(v.trim());
+      return (n == null || n <= 0) ? l.invalidNumber : null;
+    };
+  }
+
   static FormFieldValidator<String> positiveNumber(BuildContext context) {
     final l = context.l10n;
     return (v) {

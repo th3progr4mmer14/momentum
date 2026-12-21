@@ -27,6 +27,7 @@ class AppMenu extends ConsumerWidget {
     final name = user?.name ?? '';
 
     final items = <(String, IconData, String)>[
+      if (AppModules.habits) (AppRoutes.habits, Icons.task_alt, l.navHabits),
       if (AppModules.dashboard)
         (AppRoutes.dashboard, Icons.dashboard_outlined, l.navDashboard),
       if (AppModules.devices)

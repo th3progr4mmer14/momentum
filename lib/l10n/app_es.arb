@@ -220,5 +220,98 @@
   "offlineBanner": "Sin conexión. Los datos pueden estar desactualizados",
   "noResults": "Sin resultados",
   "loadMore": "Cargar más",
-  "navApiDemo": "API demo"
+  "navApiDemo": "API demo",
+  "navHabits": "Hábitos",
+  "habitsEmpty": "Aún no tienes hábitos",
+  "habitsEmptyHint": "Crea tu primer hábito y empieza a registrar tu progreso",
+  "habitCreateFirst": "Crear mi primer hábito",
+  "habitAdd": "Nuevo hábito",
+  "habitEdit": "Editar hábito",
+  "habitName": "Nombre",
+  "habitIcon": "Icono",
+  "habitColor": "Color",
+  "habitType": "Tipo",
+  "habitTypeCheck": "Sí/No",
+  "habitTypeCount": "Contador",
+  "habitTypeDuration": "Tiempo",
+  "habitTarget": "Meta",
+  "habitTargetMinutes": "Meta (minutos)",
+  "habitUnit": "Unidad (opcional)",
+  "habitPeriod": "Periodo",
+  "habitPeriodDaily": "Diario",
+  "habitPeriodWeekly": "Semanal",
+  "habitPreview": "Vista previa",
+  "habitPreviewName": "Mi hábito",
+  "habitDone": "Hecho",
+  "habitPending": "Pendiente",
+  "habitProgressValue": "{value} / {target}",
+  "@habitProgressValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "habitProgressValueUnit": "{value} / {target} {unit}",
+  "@habitProgressValueUnit": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitThisWeek": "{progress} esta semana",
+  "@habitThisWeek": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "habitCompleted": "Meta cumplida",
+  "habitMarkDone": "Marcar como hecho",
+  "habitMarkUndone": "Desmarcar",
+  "habitAddOne": "Sumar 1",
+  "habitAddMinutes": "+{minutes} min",
+  "@habitAddMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMinutesUnit": "min",
+  "habitAdjustTitle": "Progreso de hoy",
+  "habitSubtract": "Restar",
+  "habitExactValue": "Valor exacto",
+  "habitExactMinutes": "Minutos exactos",
+  "habitArchive": "Archivar",
+  "habitArchiveTitle": "¿Archivar hábito?",
+  "habitArchiveConfirm": "\"{name}\" dejará de aparecer en tu lista. Su historial se conserva.",
+  "@habitArchiveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitArchived": "Hábito archivado",
+  "habitDeleteTitle": "¿Eliminar hábito?",
+  "habitDeleteConfirm": "Se eliminará \"{name}\" junto con todo su historial de progreso. Esta acción no se puede deshacer.",
+  "@habitDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -7,6 +7,7 @@ class AppTextField extends StatefulWidget {
   final bool isPassword;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
+  final int? maxLength;
 
   const AppTextField({
     super.key,
@@ -16,6 +17,7 @@ class AppTextField extends StatefulWidget {
     this.isPassword = false,
     this.keyboardType,
     this.validator,
+    this.maxLength,
   });
 
   @override
@@ -32,6 +34,7 @@ class _AppTextFieldState extends State<AppTextField> {
       obscureText: _obscure,
       keyboardType: widget.keyboardType,
       validator: widget.validator,
+      maxLength: widget.maxLength,
       decoration: InputDecoration(
         labelText: widget.label,
         prefixIcon: widget.icon != null ? Icon(widget.icon) : null,
