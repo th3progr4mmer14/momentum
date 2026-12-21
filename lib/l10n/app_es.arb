@@ -376,5 +376,108 @@
   "habitHeatmapLess": "Menos",
   "habitHeatmapMore": "Más",
   "habitPrevYear": "Año anterior",
-  "habitNextYear": "Año siguiente"
+  "habitNextYear": "Año siguiente",
+  "settingsData": "Datos",
+  "backupExport": "Exportar respaldo",
+  "backupImport": "Importar respaldo",
+  "backupImportHint": "Reemplaza todos tus datos por los del archivo",
+  "backupLastBackup": "Último respaldo: {when}",
+  "@backupLastBackup": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNever": "nunca",
+  "backupWhen": "{count, plural, =0{hoy} =1{ayer} other{hace {count} días}}",
+  "@backupWhen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupSaved": "Respaldo guardado",
+  "backupExportFailed": "No se pudo crear el respaldo",
+  "backupReminderNever": "Aún no has respaldado tus hábitos",
+  "backupReminderDays": "Hace {count} días que no respaldas tus hábitos",
+  "@backupReminderDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReminderAction": "Respaldar",
+  "backupReminderDismiss": "Ocultar por hoy",
+  "backupImportConfirmTitle": "¿Reemplazar tus datos?",
+  "backupHabitCount": "{count, plural, =1{1 hábito} other{{count} hábitos}}",
+  "@backupHabitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupLogCount": "{count, plural, =1{1 registro} other{{count} registros}}",
+  "@backupLogCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupImportConfirmMessage": "El respaldo del {date} trae {habits} y {logs}.\n\nSe reemplazarán TODOS tus datos actuales. Antes se guardará una copia de seguridad de lo que tienes ahora.",
+  "@backupImportConfirmMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "habits": {
+        "type": "String"
+      },
+      "logs": {
+        "type": "String"
+      }
+    }
+  },
+  "backupImportReplace": "Reemplazar",
+  "backupImported": "Respaldo importado",
+  "backupImportFailed": "No se pudo importar el respaldo. Tus datos no cambiaron.",
+  "backupInvalidTitle": "No se puede importar",
+  "backupErrorInvalidJson": "El archivo no es un JSON válido.",
+  "backupErrorWrongApp": "Este archivo no es un respaldo de Momentum.",
+  "backupErrorUnsupportedVersion": "Este respaldo usa un formato que esta versión de la app no conoce (versión {version}).",
+  "@backupErrorUnsupportedVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrorInvalidField": "El respaldo está incompleto o dañado (campo «{field}»).",
+  "@backupErrorInvalidField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrorOrphanLog": "El respaldo está dañado: tiene registros de un hábito que no viene en el archivo ({detail}).",
+  "@backupErrorOrphanLog": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrorDuplicate": "El respaldo está dañado: tiene datos repetidos ({detail}).",
+  "@backupErrorDuplicate": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

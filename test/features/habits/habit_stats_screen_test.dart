@@ -3,9 +3,11 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:momentum/core/database/app_database.dart';
 import 'package:momentum/core/database/database_providers.dart';
+import 'package:momentum/core/providers/providers.dart';
 import 'package:momentum/features/habits/data/tables.dart';
 import 'package:momentum/features/habits/presentation/providers/habits_controller.dart';
 import 'package:momentum/features/habits/presentation/screens/habit_stats_screen.dart';
@@ -16,9 +18,14 @@ import 'package:momentum/shared/utils/day_key.dart';
 
 void main() {
   late AppDatabase db;
+  late SharedPreferences prefs;
   final today = DateTime(2026, 12, 19);
 
-  setUp(() => db = AppDatabase(NativeDatabase.memory()));
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    db = AppDatabase(NativeDatabase.memory());
+  });
   tearDown(() => db.close());
 
   Future<void> pump(WidgetTester tester, Widget home) async {
@@ -26,6 +33,7 @@ void main() {
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
           todayProvider.overrideWithValue(today),
         ],
         child: MaterialApp(

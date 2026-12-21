@@ -9,6 +9,8 @@ import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../backup/presentation/providers/backup_providers.dart';
+import '../../../backup/presentation/widgets/backup_reminder_banner.dart';
 import '../../data/tables.dart';
 import '../providers/habit_stats_providers.dart';
 import '../providers/habits_controller.dart';
@@ -31,6 +33,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final items = ref.watch(habitsWithProgressProvider);
+    final showBackupReminder = ref.watch(showBackupReminderProvider);
 
     return AppScaffold(
       title: l.navHabits,
@@ -77,14 +80,26 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                 ],
               );
             }
+            // El banner de respaldo va como primer elemento de la lista
+            // (solo cuando hay hábitos que respaldar).
+            final offset = showBackupReminder ? 1 : 0;
             return ListView.builder(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              itemCount: list.length,
-              itemBuilder: (context, i) => _HabitTile(
-                item: list[i],
-                onArchived: () =>
-                    setState(() => _dismissed.add(list[i].habit.id)),
-              ),
+              itemCount: list.length + offset,
+              itemBuilder: (context, index) {
+                if (index < offset) {
+                  return const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: BackupReminderBanner(),
+                  );
+                }
+                final item = list[index - offset];
+                return _HabitTile(
+                  item: item,
+                  onArchived: () =>
+                      setState(() => _dismissed.add(item.habit.id)),
+                );
+              },
             );
           },
         ),

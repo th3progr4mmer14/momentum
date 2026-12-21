@@ -6,6 +6,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/content_width.dart';
+import '../../../backup/presentation/widgets/backup_settings_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -51,6 +52,8 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => context.push(item.$3),
                 ),
               ),
+            // Respaldo de los hábitos (exportar / importar).
+            if (AppModules.habits) const BackupSettingsSection(),
           ],
         ),
       ),

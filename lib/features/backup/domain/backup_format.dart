@@ -1,0 +1,278 @@
+import 'dart:convert';
+
+import '../../../core/database/app_database.dart';
+import '../../../shared/utils/day_key.dart';
+import '../../habits/data/tables.dart';
+
+/// Identificador que va en todo respaldo ("app": "momentum").
+const String backupAppId = 'momentum';
+
+/// Versión del FORMATO del archivo. Es independiente del schemaVersion de
+/// Drift: solo sube cuando cambia la forma del JSON.
+const int backupFormatVersion = 1;
+
+/// Por qué un archivo no se puede importar. La UI traduce cada código.
+enum BackupErrorCode {
+  /// No es JSON (o no es un objeto JSON).
+  invalidJson,
+
+  /// Es JSON pero no de Momentum.
+  wrongApp,
+
+  /// formatVersion desconocido (más nuevo que esta app, o inválido).
+  unsupportedVersion,
+
+  /// Falta un campo obligatorio o tiene el tipo/valor equivocado.
+  invalidField,
+
+  /// Un log apunta a un hábito que no viene en el archivo.
+  orphanLog,
+
+  /// Ids repetidos, o dos logs del mismo hábito en el mismo día.
+  duplicate,
+}
+
+class BackupFormatException implements Exception {
+  final BackupErrorCode code;
+
+  /// Dónde está el problema, p. ej. "habits[2].type" o "logs[10].habitId=7".
+  final String? detail;
+
+  const BackupFormatException(this.code, [this.detail]);
+
+  @override
+  String toString() =>
+      'BackupFormatException(${code.name}${detail == null ? '' : ': $detail'})';
+}
+
+/// Contenido de un respaldo: TODOS los hábitos (también archivados) y TODOS
+/// los logs, con sus ids originales.
+class BackupData {
+  final DateTime exportedAt;
+  final List<Habit> habits;
+  final List<HabitLog> logs;
+
+  const BackupData({
+    required this.exportedAt,
+    required this.habits,
+    required this.logs,
+  });
+}
+
+// ------------------------------------------------------------------ Exportar
+
+/// Fechas en ISO8601 y en UTC (con "Z"), para que no dependan de la zona
+/// horaria del teléfono que exporta.
+String _iso(DateTime d) => d.toUtc().toIso8601String();
+
+Map<String, Object?> _habitToJson(Habit h) => {
+  'id': h.id,
+  'name': h.name,
+  'color': h.color,
+  'icon': h.icon,
+  'type': h.type.name,
+  'target': h.target,
+  'unit': h.unit,
+  'period': h.period.name,
+  'sortOrder': h.sortOrder,
+  'archived': h.archived,
+  'createdAt': _iso(h.createdAt),
+};
+
+Map<String, Object?> _logToJson(HabitLog l) => {
+  'id': l.id,
+  'habitId': l.habitId,
+  'day': l.day,
+  'value': l.value,
+};
+
+Map<String, Object?> backupToJson(BackupData data) => {
+  'app': backupAppId,
+  'formatVersion': backupFormatVersion,
+  'exportedAt': _iso(data.exportedAt),
+  'habits': [for (final h in data.habits) _habitToJson(h)],
+  'logs': [for (final l in data.logs) _logToJson(l)],
+};
+
+/// JSON con sangría: el archivo es pequeño y así se puede leer a mano.
+String encodeBackup(BackupData data) =>
+    const JsonEncoder.withIndent('  ').convert(backupToJson(data));
+
+// ------------------------------------------------------------------ Importar
+
+/// Migraciones de formato: cada entrada convierte un JSON de la versión
+/// [key] a la versión [key] + 1. Cuando exista formatVersion 2, se agrega
+/// aquí `1: _v1ToV2` y los respaldos viejos se siguen pudiendo importar.
+final Map<int, Map<String, Object?> Function(Map<String, Object?>)>
+_migrations = {};
+
+/// Lleva [json] (versión [from]) hasta [backupFormatVersion].
+Map<String, Object?> _migrate(Map<String, Object?> json, int from) {
+  var current = json;
+  for (var v = from; v < backupFormatVersion; v++) {
+    final step = _migrations[v];
+    if (step == null) {
+      throw BackupFormatException(BackupErrorCode.unsupportedVersion, '$from');
+    }
+    current = step(current);
+  }
+  return current;
+}
+
+/// Lee y valida un respaldo completo. Lanza [BackupFormatException] ante
+/// cualquier problema; si regresa, los datos se pueden insertar tal cual.
+BackupData decodeBackup(String source) {
+  final Object? root;
+  try {
+    root = jsonDecode(source);
+  } on FormatException {
+    throw const BackupFormatException(BackupErrorCode.invalidJson);
+  }
+  if (root is! Map<String, Object?>) {
+    throw const BackupFormatException(BackupErrorCode.invalidJson);
+  }
+  if (root['app'] != backupAppId) {
+    throw const BackupFormatException(BackupErrorCode.wrongApp);
+  }
+  final version = root['formatVersion'];
+  if (version is! int || version < 1 || version > backupFormatVersion) {
+    throw BackupFormatException(BackupErrorCode.unsupportedVersion, '$version');
+  }
+
+  final json = _migrate(root, version);
+  final r = _Reader(json, '');
+  final exportedAt = r.dateTime('exportedAt');
+
+  final habits = <Habit>[];
+  final habitIds = <int>{};
+  for (final (i, h) in r.list('habits').indexed) {
+    final hr = _Reader.of(h, 'habits[$i]');
+    final habit = Habit(
+      id: hr.integer('id'),
+      name: hr.string('name', minLength: 1, maxLength: 60),
+      color: hr.integer('color'),
+      icon: hr.string('icon'),
+      type: hr.enumByName('type', HabitType.values),
+      target: hr.integer('target'),
+      unit: hr.nullableString('unit'),
+      period: hr.enumByName('period', HabitPeriod.values),
+      sortOrder: hr.integer('sortOrder'),
+      archived: hr.boolean('archived'),
+      createdAt: hr.dateTime('createdAt'),
+    );
+    if (!habitIds.add(habit.id)) {
+      throw BackupFormatException(BackupErrorCode.duplicate, 'habits[$i].id');
+    }
+    habits.add(habit);
+  }
+
+  final logs = <HabitLog>[];
+  final logIds = <int>{};
+  final habitDays = <(int, String)>{};
+  for (final (i, l) in r.list('logs').indexed) {
+    final lr = _Reader.of(l, 'logs[$i]');
+    final log = HabitLog(
+      id: lr.integer('id'),
+      habitId: lr.integer('habitId'),
+      day: lr.day('day'),
+      value: lr.integer('value', min: 0),
+    );
+    if (!habitIds.contains(log.habitId)) {
+      throw BackupFormatException(
+        BackupErrorCode.orphanLog,
+        'logs[$i].habitId=${log.habitId}',
+      );
+    }
+    if (!logIds.add(log.id)) {
+      throw BackupFormatException(BackupErrorCode.duplicate, 'logs[$i].id');
+    }
+    if (!habitDays.add((log.habitId, log.day))) {
+      throw BackupFormatException(BackupErrorCode.duplicate, 'logs[$i].day');
+    }
+    logs.add(log);
+  }
+
+  return BackupData(exportedAt: exportedAt, habits: habits, logs: logs);
+}
+
+/// Lector con validación de tipos que reporta la ruta del campo que falla.
+class _Reader {
+  final Map<String, Object?> _map;
+  final String _path;
+
+  _Reader(this._map, this._path);
+
+  factory _Reader.of(Object? value, String path) {
+    if (value is! Map<String, Object?>) {
+      throw BackupFormatException(BackupErrorCode.invalidField, path);
+    }
+    return _Reader(value, path);
+  }
+
+  String _p(String key) => _path.isEmpty ? key : '$_path.$key';
+
+  Never _fail(String key) =>
+      throw BackupFormatException(BackupErrorCode.invalidField, _p(key));
+
+  int integer(String key, {int? min}) {
+    final v = _map[key];
+    if (v is! int || (min != null && v < min)) _fail(key);
+    return v;
+  }
+
+  bool boolean(String key) {
+    final v = _map[key];
+    if (v is! bool) _fail(key);
+    return v;
+  }
+
+  String string(String key, {int minLength = 0, int? maxLength}) {
+    final v = _map[key];
+    if (v is! String ||
+        v.length < minLength ||
+        (maxLength != null && v.length > maxLength)) {
+      _fail(key);
+    }
+    return v;
+  }
+
+  /// Obligatorio pero puede ser null (la clave debe existir).
+  String? nullableString(String key) {
+    if (!_map.containsKey(key)) _fail(key);
+    final v = _map[key];
+    if (v != null && v is! String) _fail(key);
+    return v as String?;
+  }
+
+  T enumByName<T extends Enum>(String key, List<T> values) {
+    final v = _map[key];
+    for (final e in values) {
+      if (e.name == v) return e;
+    }
+    _fail(key);
+  }
+
+  DateTime dateTime(String key) {
+    final v = _map[key];
+    if (v is! String) _fail(key);
+    final d = DateTime.tryParse(v);
+    if (d == null) _fail(key);
+    return d.toLocal();
+  }
+
+  /// "yyyy-MM-dd" de una fecha real (rechaza "2026-02-30" o "2026-1-5").
+  String day(String key) {
+    final v = _map[key];
+    if (v is! String || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(v)) {
+      _fail(key);
+    }
+    if (dayKey(parseDayKey(v)) != v) _fail(key);
+    return v;
+  }
+
+  List<Object?> list(String key) {
+    final v = _map[key];
+    if (v is! List<Object?>) _fail(key);
+    return v;
+  }
+}

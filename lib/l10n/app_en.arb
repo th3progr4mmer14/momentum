@@ -232,5 +232,108 @@
   "habitHeatmapLess": "Less",
   "habitHeatmapMore": "More",
   "habitPrevYear": "Previous year",
-  "habitNextYear": "Next year"
+  "habitNextYear": "Next year",
+  "settingsData": "Data",
+  "backupExport": "Export backup",
+  "backupImport": "Import backup",
+  "backupImportHint": "Replaces all your data with the file's",
+  "backupLastBackup": "Last backup: {when}",
+  "@backupLastBackup": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNever": "never",
+  "backupWhen": "{count, plural, =0{today} =1{yesterday} other{{count} days ago}}",
+  "@backupWhen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupSaved": "Backup saved",
+  "backupExportFailed": "Couldn't create the backup",
+  "backupReminderNever": "You haven't backed up your habits yet",
+  "backupReminderDays": "You haven't backed up your habits in {count} days",
+  "@backupReminderDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReminderAction": "Back up",
+  "backupReminderDismiss": "Hide for today",
+  "backupImportConfirmTitle": "Replace your data?",
+  "backupHabitCount": "{count, plural, =1{1 habit} other{{count} habits}}",
+  "@backupHabitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupLogCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@backupLogCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupImportConfirmMessage": "The backup from {date} has {habits} and {logs}.\n\nALL your current data will be replaced. A safety copy of what you have now will be saved first.",
+  "@backupImportConfirmMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "habits": {
+        "type": "String"
+      },
+      "logs": {
+        "type": "String"
+      }
+    }
+  },
+  "backupImportReplace": "Replace",
+  "backupImported": "Backup imported",
+  "backupImportFailed": "Couldn't import the backup. Your data wasn't changed.",
+  "backupInvalidTitle": "Can't import",
+  "backupErrorInvalidJson": "The file isn't valid JSON.",
+  "backupErrorWrongApp": "This file isn't a Momentum backup.",
+  "backupErrorUnsupportedVersion": "This backup uses a format this version of the app doesn't know (version {version}).",
+  "@backupErrorUnsupportedVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrorInvalidField": "The backup is incomplete or damaged (field “{field}”).",
+  "@backupErrorInvalidField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrorOrphanLog": "The backup is damaged: it has entries for a habit that isn't in the file ({detail}).",
+  "@backupErrorOrphanLog": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrorDuplicate": "The backup is damaged: it has repeated data ({detail}).",
+  "@backupErrorDuplicate": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

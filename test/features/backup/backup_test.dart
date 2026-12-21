@@ -1,0 +1,379 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:momentum/core/database/app_database.dart';
+import 'package:momentum/features/backup/data/backup_service.dart';
+import 'package:momentum/features/backup/domain/backup_format.dart';
+import 'package:momentum/features/backup/domain/backup_reminder.dart';
+import 'package:momentum/features/habits/data/tables.dart';
+
+void main() {
+  late AppDatabase source;
+  late AppDatabase target;
+  late Directory tmp;
+  var clock = DateTime(2026, 12, 20, 9, 30);
+
+  BackupService serviceFor(AppDatabase db) => BackupService(
+    db,
+    tempDir: () async => Directory('${tmp.path}/tmp').create(recursive: true),
+    documentsDir: () async =>
+        Directory('${tmp.path}/docs').create(recursive: true),
+    now: () => clock,
+  );
+
+  Future<List<Habit>> habitsOf(AppDatabase db) =>
+      (db.select(db.habits)..orderBy([(h) => OrderingTerm.asc(h.id)])).get();
+
+  Future<List<HabitLog>> logsOf(AppDatabase db) =>
+      (db.select(db.habitLogs)..orderBy([(l) => OrderingTerm.asc(l.id)])).get();
+
+  /// 3 hábitos (uno archivado, ids con hueco) y sus logs.
+  Future<void> seed(AppDatabase db) async {
+    final dao = db.habitsDao;
+    final agua = await dao.createHabit(
+      HabitsCompanion.insert(
+        name: 'Agua',
+        color: 0xFF5B8DEF,
+        icon: 'water',
+        type: HabitType.count,
+        period: HabitPeriod.daily,
+        target: const Value(8),
+        unit: const Value('vasos'),
+        sortOrder: const Value(0),
+        createdAt: Value(DateTime(2026, 3, 4, 5, 6, 7)),
+      ),
+    );
+    final borrar = await dao.createHabit(
+      HabitsCompanion.insert(
+        name: 'Temporal',
+        color: 1,
+        icon: 'star',
+        type: HabitType.check,
+        period: HabitPeriod.daily,
+      ),
+    );
+    final estudiar = await dao.createHabit(
+      HabitsCompanion.insert(
+        name: 'Estudiar',
+        color: 0xFFEF6C57,
+        icon: 'study',
+        type: HabitType.duration,
+        period: HabitPeriod.weekly,
+        target: const Value(180),
+        sortOrder: const Value(1),
+        createdAt: Value(DateTime(2025, 11, 30, 23, 59, 59)),
+      ),
+    );
+    await dao.archiveHabit(estudiar);
+    await dao.deleteHabit(borrar); // deja un hueco en los ids
+    await dao.addProgress(agua, '2026-12-18', 8);
+    await dao.addProgress(agua, '2026-12-19', 3);
+    await dao.addProgress(estudiar, '2026-01-05', 45);
+    await dao.setValue(estudiar, '2026-01-06', 0);
+  }
+
+  setUp(() async {
+    source = AppDatabase(NativeDatabase.memory());
+    target = AppDatabase(NativeDatabase.memory());
+    tmp = await Directory.systemTemp.createTemp('momentum_backup_test');
+    clock = DateTime(2026, 12, 20, 9, 30);
+  });
+
+  tearDown(() async {
+    await source.close();
+    await target.close();
+    await tmp.delete(recursive: true);
+  });
+
+  group('ida y vuelta', () {
+    test('exportar -> importar en BD vacía deja datos idénticos', () async {
+      await seed(source);
+      final json = await serviceFor(source).exportJson();
+
+      final svc = serviceFor(target);
+      await svc.importReplacing(svc.parse(json));
+
+      final habits = await habitsOf(target);
+      expect(habits, await habitsOf(source));
+      expect(await logsOf(target), await logsOf(source));
+
+      // Ids originales (con hueco), archivado, enums y fechas.
+      expect(habits.map((h) => h.id), [1, 3]);
+      final estudiar = habits.last;
+      expect(estudiar.archived, isTrue);
+      expect(estudiar.type, HabitType.duration);
+      expect(estudiar.period, HabitPeriod.weekly);
+      expect(estudiar.unit, isNull);
+      expect(estudiar.createdAt, DateTime(2025, 11, 30, 23, 59, 59));
+
+      // Los logs siguen apuntando a sus hábitos (y el cascade sigue vivo).
+      await target.habitsDao.deleteHabit(3);
+      expect((await logsOf(target)).map((l) => l.habitId).toSet(), {1});
+    });
+
+    test('formato del JSON', () async {
+      await seed(source);
+      final map =
+          jsonDecode(await serviceFor(source).exportJson())
+              as Map<String, Object?>;
+
+      expect(map['app'], 'momentum');
+      expect(map['formatVersion'], 1);
+      expect(
+        DateTime.parse(map['exportedAt']! as String).toLocal(),
+        DateTime(2026, 12, 20, 9, 30),
+      );
+      final habits = (map['habits']! as List).cast<Map<String, Object?>>();
+      expect(habits.first['type'], 'count');
+      expect(habits.first['period'], 'daily');
+      expect(habits.first['unit'], 'vasos');
+      expect(habits.last['unit'], isNull);
+      expect(habits.last['archived'], true);
+      expect(habits.first['createdAt'], endsWith('Z'));
+      final logs = (map['logs']! as List).cast<Map<String, Object?>>();
+      expect(logs.first, {
+        'id': 1,
+        'habitId': 1,
+        'day': '2026-12-18',
+        'value': 8,
+      });
+    });
+
+    test('importar reemplaza todo (no mezcla)', () async {
+      await seed(source);
+      final json = await serviceFor(source).exportJson();
+
+      await target.habitsDao.createHabit(
+        HabitsCompanion.insert(
+          name: 'Viejo',
+          color: 1,
+          icon: 'star',
+          type: HabitType.check,
+          period: HabitPeriod.daily,
+        ),
+      );
+      final svc = serviceFor(target);
+      await svc.importReplacing(svc.parse(json));
+
+      expect((await habitsOf(target)).map((h) => h.name), ['Agua', 'Estudiar']);
+    });
+
+    test('el nombre del archivo exportado lleva la fecha', () async {
+      final file = await serviceFor(source).writeExportFile();
+      expect(file.uri.pathSegments.last, 'momentum-backup-2026-12-20.json');
+      expect(file.existsSync(), isTrue);
+    });
+  });
+
+  group('archivos inválidos', () {
+    late String valid;
+    late List<Habit> habitsBefore;
+    late List<HabitLog> logsBefore;
+
+    setUp(() async {
+      await seed(source);
+      valid = await serviceFor(source).exportJson();
+      await seed(target);
+      habitsBefore = await habitsOf(target);
+      logsBefore = await logsOf(target);
+    });
+
+    /// Igual que la UI: valida, y solo si pasa, importa.
+    Future<void> tryImport(String json) async {
+      final svc = serviceFor(target);
+      await svc.importReplacing(svc.parse(json));
+    }
+
+    String edit(void Function(Map<String, Object?> m) change) {
+      final m = jsonDecode(valid) as Map<String, Object?>;
+      change(m);
+      return jsonEncode(m);
+    }
+
+    Future<void> expectRejected(String json, BackupErrorCode code) async {
+      await expectLater(
+        tryImport(json),
+        throwsA(
+          isA<BackupFormatException>().having((e) => e.code, 'code', code),
+        ),
+      );
+      expect(await habitsOf(target), habitsBefore);
+      expect(await logsOf(target), logsBefore);
+      // Ni siquiera se llegó a crear un respaldo de seguridad.
+      expect(Directory('${tmp.path}/docs/backups').existsSync(), isFalse);
+    }
+
+    test('JSON roto', () async {
+      await expectRejected('{"app": "momentum", ', BackupErrorCode.invalidJson);
+      await expectRejected('[1, 2, 3]', BackupErrorCode.invalidJson);
+    });
+
+    test('otra app', () async {
+      await expectRejected(
+        edit((m) => m['app'] = 'otra'),
+        BackupErrorCode.wrongApp,
+      );
+    });
+
+    test('formatVersion desconocido', () async {
+      await expectRejected(
+        edit((m) => m['formatVersion'] = 2),
+        BackupErrorCode.unsupportedVersion,
+      );
+      await expectRejected(
+        edit((m) => m['formatVersion'] = '1'),
+        BackupErrorCode.unsupportedVersion,
+      );
+    });
+
+    test('log huérfano', () async {
+      await expectRejected(
+        edit((m) => ((m['logs']! as List).first as Map)['habitId'] = 99),
+        BackupErrorCode.orphanLog,
+      );
+    });
+
+    test('campos faltantes o con tipo equivocado', () async {
+      Map<String, Object?> firstHabit(Map<String, Object?> m) =>
+          (m['habits']! as List).first as Map<String, Object?>;
+
+      for (final change in <void Function(Map<String, Object?>)>[
+        (m) => firstHabit(m).remove('name'),
+        (m) => firstHabit(m)['name'] = '',
+        (m) => firstHabit(m)['type'] = 'timer',
+        (m) => firstHabit(m)['target'] = '8',
+        (m) => firstHabit(m)['archived'] = 0,
+        (m) => firstHabit(m)['createdAt'] = 'ayer',
+        (m) => firstHabit(m).remove('unit'),
+        (m) => ((m['logs']! as List).first as Map)['day'] = '2026-02-30',
+        (m) => ((m['logs']! as List).first as Map)['value'] = -1,
+        (m) => m.remove('logs'),
+        (m) => m['exportedAt'] = 5,
+      ]) {
+        await expectRejected(edit(change), BackupErrorCode.invalidField);
+      }
+    });
+
+    test('datos repetidos', () async {
+      await expectRejected(
+        edit((m) {
+          final logs = m['logs']! as List;
+          logs.add({...(logs.first as Map), 'id': 999});
+        }),
+        BackupErrorCode.duplicate,
+      );
+    });
+  });
+
+  group('transacción y respaldo de seguridad', () {
+    test('si falla una inserción a la mitad, rollback completo', () async {
+      await seed(target);
+      final habitsBefore = await habitsOf(target);
+      final logsBefore = await logsOf(target);
+
+      // Datos armados a mano (sin pasar por la validación): el segundo log
+      // choca con el uniqueKey {habitId, day} cuando ya se borró todo y se
+      // insertaron los hábitos y el primer log.
+      final bad = BackupData(
+        exportedAt: clock,
+        habits: [habitsBefore.first.copyWith(name: 'Cambiado')],
+        logs: [
+          HabitLog(id: 50, habitId: 1, day: '2026-01-01', value: 1),
+          HabitLog(id: 51, habitId: 1, day: '2026-01-01', value: 2),
+        ],
+      );
+
+      await expectLater(
+        serviceFor(target).replaceAll(bad),
+        throwsA(isA<SqliteException>()),
+      );
+      expect(await habitsOf(target), habitsBefore);
+      expect(await logsOf(target), logsBefore);
+    });
+
+    test('antes de importar guarda los datos actuales (máximo 3)', () async {
+      await seed(source);
+      final incoming = serviceFor(
+        source,
+      ).parse(await serviceFor(source).exportJson());
+      await target.habitsDao.createHabit(
+        HabitsCompanion.insert(
+          name: 'Antes',
+          color: 1,
+          icon: 'star',
+          type: HabitType.check,
+          period: HabitPeriod.daily,
+        ),
+      );
+
+      final svc = serviceFor(target);
+      final first = await svc.importReplacing(incoming);
+      final saved = decodeBackup(await first.readAsString());
+      expect(saved.habits.single.name, 'Antes');
+
+      for (var i = 1; i <= 4; i++) {
+        clock = clock.add(Duration(minutes: i));
+        await svc.importReplacing(incoming);
+      }
+      final files = Directory('${tmp.path}/docs/backups').listSync();
+      expect(files, hasLength(maxSafetyBackups));
+      // Se quedan los más recientes.
+      expect(
+        files.map((f) => f.uri.pathSegments.last),
+        isNot(contains(first.uri.pathSegments.last)),
+      );
+    });
+  });
+
+  group('banner de respaldo', () {
+    final today = DateTime(2026, 12, 20);
+
+    test('nunca respaldado -> se muestra', () {
+      expect(daysSinceBackup(null, today), isNull);
+      expect(shouldShowBackupReminder(lastBackup: null, today: today), isTrue);
+    });
+
+    test('hace 3 días -> no se muestra', () {
+      final last = DateTime(2026, 12, 17, 23, 50);
+      expect(daysSinceBackup(last, today), 3);
+      expect(shouldShowBackupReminder(lastBackup: last, today: today), isFalse);
+    });
+
+    test('hace 7 días -> todavía no; hace 8 -> sí', () {
+      expect(
+        shouldShowBackupReminder(
+          lastBackup: DateTime(2026, 12, 13, 8),
+          today: today,
+        ),
+        isFalse,
+      );
+      final last = DateTime(2026, 12, 12, 8);
+      expect(daysSinceBackup(last, today), 8);
+      expect(shouldShowBackupReminder(lastBackup: last, today: today), isTrue);
+    });
+
+    test('oculto hoy -> no se muestra; mañana vuelve', () {
+      final dismissed = DateTime(2026, 12, 20, 7);
+      expect(
+        shouldShowBackupReminder(
+          lastBackup: null,
+          today: today,
+          dismissedOn: dismissed,
+        ),
+        isFalse,
+      );
+      expect(
+        shouldShowBackupReminder(
+          lastBackup: null,
+          today: DateTime(2026, 12, 21),
+          dismissedOn: dismissed,
+        ),
+        isTrue,
+      );
+    });
+  });
+}
