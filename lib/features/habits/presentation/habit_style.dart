@@ -28,6 +28,34 @@ const Map<String, IconData> habitIcons = {
 
 const String defaultHabitIcon = 'check';
 
+/// Emoji de cada icono, para el título de las notificaciones (ahí no se
+/// pueden usar IconData).
+const Map<String, String> habitEmojis = {
+  'water': '💧',
+  'run': '🏃',
+  'walk': '🚶',
+  'read': '📖',
+  'study': '🎓',
+  'sleep': '😴',
+  'wake': '⏰',
+  'meditate': '🧘',
+  'stretch': '🤸',
+  'gym': '🏋️',
+  'bike': '🚴',
+  'healthy_food': '🥗',
+  'journal': '📝',
+  'language': '🗣️',
+  'music': '🎵',
+  'code': '💻',
+  'sun': '☀️',
+  'heart': '❤️',
+  'check': '✅',
+  'star': '⭐',
+};
+
+String habitEmojiFor(String key) =>
+    habitEmojis[key] ?? habitEmojis[defaultHabitIcon]!;
+
 /// Icono de una key; si la key ya no existe cae en el icono por defecto.
 IconData habitIconFor(String key) =>
     habitIcons[key] ?? habitIcons[defaultHabitIcon]!;

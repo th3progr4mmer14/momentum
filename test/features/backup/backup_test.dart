@@ -45,6 +45,8 @@ void main() {
         unit: const Value('vasos'),
         sortOrder: const Value(0),
         createdAt: Value(DateTime(2026, 3, 4, 5, 6, 7)),
+        reminderEnabled: const Value(true),
+        reminderTimes: const Value('["08:00","20:30"]'),
       ),
     );
     final borrar = await dao.createHabit(
@@ -109,6 +111,8 @@ void main() {
       expect(estudiar.period, HabitPeriod.weekly);
       expect(estudiar.unit, isNull);
       expect(estudiar.createdAt, DateTime(2025, 11, 30, 23, 59, 59));
+      expect(habits.first.reminderEnabled, isTrue);
+      expect(habits.first.reminderTimes, '["08:00","20:30"]');
 
       // Los logs siguen apuntando a sus hábitos (y el cascade sigue vivo).
       await target.habitsDao.deleteHabit(3);
@@ -122,7 +126,7 @@ void main() {
               as Map<String, Object?>;
 
       expect(map['app'], 'momentum');
-      expect(map['formatVersion'], 1);
+      expect(map['formatVersion'], 2);
       expect(
         DateTime.parse(map['exportedAt']! as String).toLocal(),
         DateTime(2026, 12, 20, 9, 30),
@@ -134,6 +138,10 @@ void main() {
       expect(habits.last['unit'], isNull);
       expect(habits.last['archived'], true);
       expect(habits.first['createdAt'], endsWith('Z'));
+      expect(habits.first['reminderEnabled'], true);
+      expect(habits.first['reminderTimes'], ['08:00', '20:30']);
+      expect(habits.last['reminderEnabled'], false);
+      expect(habits.last['reminderTimes'], isEmpty);
       final logs = (map['logs']! as List).cast<Map<String, Object?>>();
       expect(logs.first, {
         'id': 1,
@@ -221,7 +229,7 @@ void main() {
 
     test('formatVersion desconocido', () async {
       await expectRejected(
-        edit((m) => m['formatVersion'] = 2),
+        edit((m) => m['formatVersion'] = 3),
         BackupErrorCode.unsupportedVersion,
       );
       await expectRejected(
@@ -253,6 +261,18 @@ void main() {
         (m) => ((m['logs']! as List).first as Map)['value'] = -1,
         (m) => m.remove('logs'),
         (m) => m['exportedAt'] = 5,
+        (m) => firstHabit(m)['reminderEnabled'] = 'sí',
+        (m) => firstHabit(m)['reminderTimes'] = ['8:00'],
+        (m) => firstHabit(m)['reminderTimes'] = ['25:00'],
+        (m) => firstHabit(m)['reminderTimes'] = ['08:00', '08:00'],
+        (m) => firstHabit(m)['reminderTimes'] = [
+          '06:00',
+          '07:00',
+          '08:00',
+          '09:00',
+          '10:00',
+          '11:00',
+        ],
       ]) {
         await expectRejected(edit(change), BackupErrorCode.invalidField);
       }
@@ -265,6 +285,62 @@ void main() {
           logs.add({...(logs.first as Map), 'id': 999});
         }),
         BackupErrorCode.duplicate,
+      );
+    });
+  });
+
+  group('formatVersion 1 (sin recordatorios)', () {
+    test('importa bien y deja los recordatorios apagados', () async {
+      await seed(source);
+      final v2 =
+          jsonDecode(await serviceFor(source).exportJson())
+              as Map<String, Object?>;
+      // Así se veía un respaldo de la fase 5.
+      final v1 = {
+        ...v2,
+        'formatVersion': 1,
+        'habits': [
+          for (final h in (v2['habits']! as List).cast<Map<String, Object?>>())
+            {...h}
+              ..remove('reminderEnabled')
+              ..remove('reminderTimes'),
+        ],
+      };
+
+      final svc = serviceFor(target);
+      await svc.importReplacing(svc.parse(jsonEncode(v1)));
+
+      final imported = await habitsOf(target);
+      final original = await habitsOf(source);
+      expect(imported.map((h) => h.reminderEnabled), everyElement(isFalse));
+      expect(imported.map((h) => h.reminderTimes), everyElement('[]'));
+      // Todo lo demás, idéntico.
+      expect(imported, [
+        for (final h in original)
+          h.copyWith(reminderEnabled: false, reminderTimes: '[]'),
+      ]);
+      expect(await logsOf(target), await logsOf(source));
+    });
+
+    test('un v1 dañado se sigue rechazando con un error claro', () async {
+      final v1 = jsonEncode({
+        'app': 'momentum',
+        'formatVersion': 1,
+        'exportedAt': '2026-12-01T00:00:00.000Z',
+        'habits': [
+          {'id': 1, 'name': 'Agua'},
+        ],
+        'logs': <Object>[],
+      });
+      expect(
+        () => serviceFor(target).parse(v1),
+        throwsA(
+          isA<BackupFormatException>().having(
+            (e) => e.code,
+            'code',
+            BackupErrorCode.invalidField,
+          ),
+        ),
       );
     });
   });

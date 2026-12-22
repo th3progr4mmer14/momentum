@@ -3,13 +3,17 @@ import 'dart:convert';
 import '../../../core/database/app_database.dart';
 import '../../../shared/utils/day_key.dart';
 import '../../habits/data/tables.dart';
+import '../../habits/domain/reminder_times.dart';
 
 /// Identificador que va en todo respaldo ("app": "momentum").
 const String backupAppId = 'momentum';
 
 /// Versión del FORMATO del archivo. Es independiente del schemaVersion de
 /// Drift: solo sube cuando cambia la forma del JSON.
-const int backupFormatVersion = 1;
+///
+/// - 1: hábitos y logs.
+/// - 2: + reminderEnabled y reminderTimes (lista "HH:mm") en cada hábito.
+const int backupFormatVersion = 2;
 
 /// Por qué un archivo no se puede importar. La UI traduce cada código.
 enum BackupErrorCode {
@@ -77,6 +81,10 @@ Map<String, Object?> _habitToJson(Habit h) => {
   'sortOrder': h.sortOrder,
   'archived': h.archived,
   'createdAt': _iso(h.createdAt),
+  'reminderEnabled': h.reminderEnabled,
+  'reminderTimes': [
+    for (final t in decodeReminderTimes(h.reminderTimes)) t.format(),
+  ],
 };
 
 Map<String, Object?> _logToJson(HabitLog l) => {
@@ -101,10 +109,28 @@ String encodeBackup(BackupData data) =>
 // ------------------------------------------------------------------ Importar
 
 /// Migraciones de formato: cada entrada convierte un JSON de la versión
-/// [key] a la versión [key] + 1. Cuando exista formatVersion 2, se agrega
-/// aquí `1: _v1ToV2` y los respaldos viejos se siguen pudiendo importar.
+/// [key] a la versión [key] + 1, así los respaldos viejos se siguen
+/// pudiendo importar. Para un formatVersion 3 se agrega `2: _v2ToV3`.
 final Map<int, Map<String, Object?> Function(Map<String, Object?>)>
-_migrations = {};
+_migrations = {1: _v1ToV2};
+
+/// v1 no tenía recordatorios: todos quedan apagados y sin horas.
+/// Si un hábito no es un objeto se deja igual (la validación lo reporta).
+Map<String, Object?> _v1ToV2(Map<String, Object?> json) {
+  final habits = json['habits'];
+  return {
+    ...json,
+    'formatVersion': 2,
+    if (habits is List)
+      'habits': [
+        for (final h in habits)
+          if (h is Map<String, Object?>)
+            {...h, 'reminderEnabled': false, 'reminderTimes': <String>[]}
+          else
+            h,
+      ],
+  };
+}
 
 /// Lleva [json] (versión [from]) hasta [backupFormatVersion].
 Map<String, Object?> _migrate(Map<String, Object?> json, int from) {
@@ -159,6 +185,8 @@ BackupData decodeBackup(String source) {
       sortOrder: hr.integer('sortOrder'),
       archived: hr.boolean('archived'),
       createdAt: hr.dateTime('createdAt'),
+      reminderEnabled: hr.boolean('reminderEnabled'),
+      reminderTimes: encodeReminderTimes(hr.reminderTimes('reminderTimes')),
     );
     if (!habitIds.add(habit.id)) {
       throw BackupFormatException(BackupErrorCode.duplicate, 'habits[$i].id');
@@ -268,6 +296,18 @@ class _Reader {
     }
     if (dayKey(parseDayKey(v)) != v) _fail(key);
     return v;
+  }
+
+  /// Lista de "HH:mm" válidas, sin repetir y con máximo [maxReminderTimes].
+  List<ReminderTime> reminderTimes(String key) {
+    final raw = list(key);
+    if (raw.length > maxReminderTimes) _fail(key);
+    final times = <ReminderTime>{};
+    for (final (i, v) in raw.indexed) {
+      final t = v is String ? ReminderTime.tryParse(v) : null;
+      if (t == null || !times.add(t)) _fail('$key[$i]');
+    }
+    return times.toList();
   }
 
   List<Object?> list(String key) {

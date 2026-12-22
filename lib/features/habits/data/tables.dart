@@ -23,6 +23,14 @@ class Habits extends Table {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  // ---- v2: recordatorios ----
+  BoolColumn get reminderEnabled =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Horas "HH:mm" como texto JSON, p. ej. '["08:00","20:30"]' (máx. 5).
+  /// Se lee y escribe con domain/reminder_times.dart.
+  TextColumn get reminderTimes => text().withDefault(const Constant('[]'))();
 }
 
 /// Progreso: UNA fila por hábito por día, y se le va sumando.

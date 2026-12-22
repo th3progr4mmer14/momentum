@@ -479,5 +479,88 @@
         "type": "String"
       }
     }
-  }
+  },
+  "remindersChannel": "Recordatorios de hábitos",
+  "reminderCheckDaily": "¿Ya lo hiciste hoy? Márcalo en Momentum.",
+  "reminderCheckWeekly": "¿Ya lo hiciste hoy? {progress} esta semana",
+  "@reminderCheckWeekly": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderCountUnit": "¿Ya completaste tus {target} {unit}? Llevas {value}.",
+  "@reminderCountUnit": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderCount": "Llevas {value} de {target} hoy.",
+  "@reminderCount": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderWeeklyProgress": "Llevas {progress} esta semana.",
+  "@reminderWeeklyProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDurationLeft": "Te faltan {remaining} para tu meta de hoy.",
+  "@reminderDurationLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDurationLeftWeek": "Te faltan {remaining} para tu meta de esta semana.",
+  "@reminderDurationLeftWeek": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "habitReminder": "Recordatorio",
+  "habitReminderDesc": "Te avisamos a estas horas si aún no cumples la meta",
+  "habitReminderAddTime": "Agregar hora",
+  "habitReminderMax": "Máximo {max} horas",
+  "@habitReminderMax": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "habitReminderTooltip": "Recordatorios: {times}",
+  "@habitReminderTooltip": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderPermissionTitle": "Notificaciones desactivadas",
+  "reminderPermissionMessage": "Para recibir recordatorios, permite las notificaciones de Momentum en Ajustes.",
+  "reminderOpenSettings": "Abrir Ajustes",
+  "settingsHabitReminders": "Recordatorios de hábitos",
+  "settingsHabitRemindersDesc": "Apágalo para pausar todos los recordatorios sin perder sus horas"
 }

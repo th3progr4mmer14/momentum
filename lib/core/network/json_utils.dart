@@ -19,9 +19,9 @@ bool? asBool(dynamic v) {
   if (v is bool) return v;
   if (v is num) return v != 0;
   final s = v.toString().toLowerCase().trim();
-  if (s == 'true' || s == '1' || s == 'yes' || s == 'si' || s == 'sí'){
+  if (s == 'true' || s == '1' || s == 'yes' || s == 'si' || s == 'sí') {
     return true;
-}
+  }
   if (s == 'false' || s == '0' || s == 'no') return false;
   return null;
 }

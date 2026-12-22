@@ -335,5 +335,88 @@
         "type": "String"
       }
     }
-  }
+  },
+  "remindersChannel": "Habit reminders",
+  "reminderCheckDaily": "Done it today? Mark it in Momentum.",
+  "reminderCheckWeekly": "Done it today? {progress} this week",
+  "@reminderCheckWeekly": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderCountUnit": "Have you reached your {target} {unit}? You're at {value}.",
+  "@reminderCountUnit": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderCount": "You're at {value} of {target} today.",
+  "@reminderCount": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderWeeklyProgress": "You're at {progress} this week.",
+  "@reminderWeeklyProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDurationLeft": "{remaining} left to reach today's goal.",
+  "@reminderDurationLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDurationLeftWeek": "{remaining} left to reach this week's goal.",
+  "@reminderDurationLeftWeek": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "habitReminder": "Reminder",
+  "habitReminderDesc": "We'll remind you at these times if you haven't hit the goal yet",
+  "habitReminderAddTime": "Add time",
+  "habitReminderMax": "Up to {max} times",
+  "@habitReminderMax": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "habitReminderTooltip": "Reminders: {times}",
+  "@habitReminderTooltip": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderPermissionTitle": "Notifications are off",
+  "reminderPermissionMessage": "To get reminders, allow notifications for Momentum in Settings.",
+  "reminderOpenSettings": "Open Settings",
+  "settingsHabitReminders": "Habit reminders",
+  "settingsHabitRemindersDesc": "Turn off to pause all reminders without losing their times"
 }

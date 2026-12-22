@@ -12,10 +12,12 @@ import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../data/tables.dart';
 import '../../domain/habit_progress.dart';
+import '../../domain/reminder_times.dart';
 import '../habit_style.dart';
 import '../providers/habit_stats_providers.dart';
 import '../providers/habits_controller.dart';
 import '../widgets/habit_card.dart';
+import '../widgets/habit_reminder_field.dart';
 import '../widgets/habit_stats_section.dart';
 
 /// Sirve para crear (habitId == null) y para editar.
@@ -43,6 +45,8 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
   late int _color;
   late HabitType _type;
   late HabitPeriod _period;
+  late bool _reminderEnabled;
+  late List<ReminderTime> _reminderTimes;
   bool _saving = false;
 
   @override
@@ -75,6 +79,9 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     _color = e?.color ?? habitColors.first.toARGB32();
     _type = e?.type ?? HabitType.check;
     _period = e?.period ?? HabitPeriod.daily;
+    _reminderTimes = e == null ? [] : decodeReminderTimes(e.reminderTimes);
+    _reminderEnabled =
+        (e?.reminderEnabled ?? false) && _reminderTimes.isNotEmpty;
 
     // La vista previa se actualiza mientras escribes.
     for (final c in [_name, _target, _unit, _hours, _minutes]) {
@@ -107,6 +114,9 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     if (h == null || m == null) return null;
     return h * 60 + m;
   }
+
+  /// Encendido y con al menos una hora (sin horas no hay qué recordar).
+  bool get _reminderOn => _reminderEnabled && _reminderTimes.isNotEmpty;
 
   bool get _isWeeklyCheck =>
       _type == HabitType.check && _period == HabitPeriod.weekly;
@@ -165,6 +175,8 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       sortOrder: _existing?.sortOrder ?? 0,
       archived: false,
       createdAt: _existing?.createdAt ?? DateTime(2000),
+      reminderEnabled: _reminderOn,
+      reminderTimes: encodeReminderTimes(_reminderTimes),
     );
   }
 
@@ -189,6 +201,8 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
         unit: _unitValue,
         period: _period,
         sortOrder: nextOrder,
+        reminderEnabled: _reminderOn,
+        reminderTimes: _reminderTimes,
       );
     } else {
       await ctrl.update(
@@ -200,6 +214,8 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
           target: _targetValue,
           unit: Value(_unitValue),
           period: _period,
+          reminderEnabled: _reminderOn,
+          reminderTimes: encodeReminderTimes(_reminderTimes),
         ),
       );
     }
@@ -427,6 +443,15 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                   onSelectionChanged: (s) => setState(() => _period = s.first),
                 ),
                 ..._goalFields(l, sectionStyle),
+                const SizedBox(height: 24),
+                HabitReminderField(
+                  enabled: _reminderEnabled,
+                  times: _reminderTimes,
+                  onChanged: (enabled, times) => setState(() {
+                    _reminderEnabled = enabled;
+                    _reminderTimes = times;
+                  }),
+                ),
                 const SizedBox(height: 32),
                 PrimaryButton(
                   label: l.save,

@@ -9,6 +9,7 @@ import '../../../../shared/utils/day_key.dart';
 import '../../data/habits_dao.dart';
 import '../../data/tables.dart';
 import '../../domain/habit_progress.dart';
+import '../../domain/reminder_times.dart';
 
 final todayProvider = Provider<DateTime>((ref) {
   final now = DateTime.now();
@@ -107,6 +108,8 @@ class HabitsController {
     required String? unit,
     required HabitPeriod period,
     required int sortOrder,
+    bool reminderEnabled = false,
+    List<ReminderTime> reminderTimes = const [],
   }) {
     return _dao.createHabit(
       HabitsCompanion.insert(
@@ -118,6 +121,8 @@ class HabitsController {
         target: Value(effectiveTarget(type, period, target)),
         unit: Value(unit),
         sortOrder: Value(sortOrder),
+        reminderEnabled: Value(reminderEnabled && reminderTimes.isNotEmpty),
+        reminderTimes: Value(encodeReminderTimes(reminderTimes)),
       ),
     );
   }

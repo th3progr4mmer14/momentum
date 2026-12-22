@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/app_modules.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/content_width.dart';
+import '../../../reminders/presentation/providers/reminder_providers.dart';
 import '../providers/settings_controller.dart';
 
 /// Guarda las preferencias. Para notificaciones push reales agrega
@@ -22,6 +24,17 @@ class NotificationsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Pausa global: no borra las horas de cada hábito, solo deja de
+            // programarlas mientras esté apagado.
+            if (AppModules.habits)
+              SwitchListTile(
+                secondary: const Icon(Icons.notifications_active_outlined),
+                title: Text(l.settingsHabitReminders),
+                subtitle: Text(l.settingsHabitRemindersDesc),
+                value: !ref.watch(remindersPausedProvider),
+                onChanged: (on) =>
+                    ref.read(remindersPausedProvider.notifier).setPaused(!on),
+              ),
             SwitchListTile(
               title: Text(l.pushNotifications),
               subtitle: Text(l.pushNotificationsDesc),

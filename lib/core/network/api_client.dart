@@ -295,7 +295,7 @@ class _AuthInterceptor extends QueuedInterceptor {
       final newAccess = body is Map
           ? body[ApiConfig.accessTokenKey]?.toString()
           : null;
-      if (newAccess == null){
+      if (newAccess == null) {
         throw StateError('La respuesta de refresh no trae token');
       }
       await tokens.saveTokens(

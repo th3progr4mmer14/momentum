@@ -13,10 +13,19 @@ class AppDatabase extends _$AppDatabase {
     : super(e ?? driftDatabase(name: 'momentum_db'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      // v1 -> v2: recordatorios. Los hábitos existentes quedan apagados
+      // y sin horas (los defaults de las columnas).
+      if (from < 2) {
+        await m.addColumn(habits, habits.reminderEnabled);
+        await m.addColumn(habits, habits.reminderTimes);
+      }
+    },
     beforeOpen: (details) async {
       // SQLite trae las FK apagadas por defecto; sin esto no hay cascade.
       await customStatement('PRAGMA foreign_keys = ON');

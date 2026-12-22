@@ -5,7 +5,9 @@ import '../../../../l10n/l10n_x.dart';
 import '../../data/tables.dart';
 import '../../domain/format_minutes.dart';
 import '../../domain/habit_progress.dart';
+import '../../domain/reminder_times.dart';
 import '../habit_style.dart';
+import 'habit_reminder_field.dart';
 import 'habit_streak_badge.dart';
 
 /// Minutos que suma el botón rápido de los hábitos de tiempo.
@@ -113,6 +115,7 @@ class HabitCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (habit.reminderEnabled) _ReminderBell(habit: habit),
                         if (streak > 0) ...[
                           const SizedBox(width: 8),
                           HabitStreakBadge(
@@ -145,6 +148,34 @@ class HabitCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Campanita junto al nombre si el hábito tiene recordatorios.
+class _ReminderBell extends StatelessWidget {
+  final Habit habit;
+
+  const _ReminderBell({required this.habit});
+
+  @override
+  Widget build(BuildContext context) {
+    final times = decodeReminderTimes(habit.reminderTimes);
+    if (times.isEmpty) return const SizedBox.shrink();
+    final label = context.l10n.habitReminderTooltip(
+      times.map((t) => formatReminderTime(context, t)).join(', '),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: Tooltip(
+        message: label,
+        child: Icon(
+          Icons.notifications_active_outlined,
+          size: 16,
+          semanticLabel: label,
+          color: Theme.of(context).colorScheme.outline,
         ),
       ),
     );

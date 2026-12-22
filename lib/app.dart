@@ -3,17 +3,60 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/config/app_modules.dart';
 import 'core/router/app_router.dart';
+import 'core/router/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/map/presentation/providers/geofence_monitor.dart';
+import 'features/habits/presentation/providers/habits_controller.dart';
 import 'features/map/presentation/providers/trails_controller.dart';
+import 'features/reminders/presentation/providers/reminder_providers.dart';
 import 'features/settings/presentation/providers/settings_controller.dart';
 import 'l10n/l10n_x.dart';
 
-class App extends ConsumerWidget {
+class App extends ConsumerStatefulWidget {
   const App({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<App> createState() => _AppState();
+}
+
+class _AppState extends ConsumerState<App> {
+  AppLifecycleListener? _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!AppModules.habits) return;
+
+    // Recordatorios: se configura el plugin una vez; tocar una notificación
+    // abre la lista de hábitos.
+    final service = ref.read(reminderServiceProvider);
+    final l = reminderLocalizations(
+      ref.read(settingsControllerProvider).languageCode,
+    );
+    service.init(
+      channelName: l.remindersChannel,
+      onTap: (_) => ref.read(routerProvider).go(AppRoutes.habits),
+    );
+
+    // Al volver a primer plano: puede ser otro día (el timer de
+    // todayProvider no corre con la app suspendida) y las horas ya pasadas
+    // salen de la ventana de 48 h, así que se recalcula y reprograma.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        ref.invalidate(todayProvider);
+        ref.read(reminderServiceProvider).request();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
 
@@ -24,6 +67,10 @@ class App extends ConsumerWidget {
     }
     if (AppModules.map && AppModules.alerts) {
       ref.listen(geofenceMonitorProvider, (_, _) {});
+    }
+    // Reprograma los recordatorios con cada cambio (y al abrir la app).
+    if (AppModules.habits) {
+      ref.listen(reminderSyncProvider, (_, _) {});
     }
 
     return MaterialApp.router(
