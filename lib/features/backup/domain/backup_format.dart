@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 import '../../../core/database/app_database.dart';
 import '../../../shared/utils/day_key.dart';
 import '../../habits/data/tables.dart';
@@ -13,7 +15,8 @@ const String backupAppId = 'momentum';
 ///
 /// - 1: hábitos y logs.
 /// - 2: + reminderEnabled y reminderTimes (lista "HH:mm") en cada hábito.
-const int backupFormatVersion = 2;
+/// - 3: + reminderMessage (texto o null) en cada hábito.
+const int backupFormatVersion = 3;
 
 /// Por qué un archivo no se puede importar. La UI traduce cada código.
 enum BackupErrorCode {
@@ -85,6 +88,7 @@ Map<String, Object?> _habitToJson(Habit h) => {
   'reminderTimes': [
     for (final t in decodeReminderTimes(h.reminderTimes)) t.format(),
   ],
+  'reminderMessage': h.reminderMessage,
 };
 
 Map<String, Object?> _logToJson(HabitLog l) => {
@@ -110,24 +114,36 @@ String encodeBackup(BackupData data) =>
 
 /// Migraciones de formato: cada entrada convierte un JSON de la versión
 /// [key] a la versión [key] + 1, así los respaldos viejos se siguen
-/// pudiendo importar. Para un formatVersion 3 se agrega `2: _v2ToV3`.
+/// pudiendo importar. Para un formatVersion 4 se agrega `3: _v3ToV4`.
 final Map<int, Map<String, Object?> Function(Map<String, Object?>)>
-_migrations = {1: _v1ToV2};
+_migrations = {1: _v1ToV2, 2: _v2ToV3};
 
 /// v1 no tenía recordatorios: todos quedan apagados y sin horas.
+Map<String, Object?> _v1ToV2(Map<String, Object?> json) => _addToHabits(
+  json,
+  version: 2,
+  fields: {'reminderEnabled': false, 'reminderTimes': <String>[]},
+);
+
+/// v2 no tenía mensaje propio: todos usan el genérico.
+Map<String, Object?> _v2ToV3(Map<String, Object?> json) =>
+    _addToHabits(json, version: 3, fields: {'reminderMessage': null});
+
+/// Agrega [fields] a cada hábito y sube el formato a [version].
 /// Si un hábito no es un objeto se deja igual (la validación lo reporta).
-Map<String, Object?> _v1ToV2(Map<String, Object?> json) {
+Map<String, Object?> _addToHabits(
+  Map<String, Object?> json, {
+  required int version,
+  required Map<String, Object?> fields,
+}) {
   final habits = json['habits'];
   return {
     ...json,
-    'formatVersion': 2,
+    'formatVersion': version,
     if (habits is List)
       'habits': [
         for (final h in habits)
-          if (h is Map<String, Object?>)
-            {...h, 'reminderEnabled': false, 'reminderTimes': <String>[]}
-          else
-            h,
+          if (h is Map<String, Object?>) {...h, ...fields} else h,
       ],
   };
 }
@@ -187,6 +203,7 @@ BackupData decodeBackup(String source) {
       createdAt: hr.dateTime('createdAt'),
       reminderEnabled: hr.boolean('reminderEnabled'),
       reminderTimes: encodeReminderTimes(hr.reminderTimes('reminderTimes')),
+      reminderMessage: hr.reminderMessage('reminderMessage'),
     );
     if (!habitIds.add(habit.id)) {
       throw BackupFormatException(BackupErrorCode.duplicate, 'habits[$i].id');
@@ -308,6 +325,14 @@ class _Reader {
       if (t == null || !times.add(t)) _fail('$key[$i]');
     }
     return times.toList();
+  }
+
+  /// Texto o null (la clave debe existir), con máximo
+  /// [maxReminderMessageLength] caracteres.
+  String? reminderMessage(String key) {
+    final v = nullableString(key);
+    if (v != null && v.characters.length > maxReminderMessageLength) _fail(key);
+    return normalizeReminderMessage(v);
   }
 
   List<Object?> list(String key) {

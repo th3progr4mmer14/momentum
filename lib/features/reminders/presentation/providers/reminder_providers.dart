@@ -35,8 +35,9 @@ class ReminderInputs {
 }
 
 /// Programa los recordatorios: borra los pendientes y vuelve a programar los
-/// de las próximas 48 h (ver [planReminders]). Así, al cumplir una meta se
-/// van los de hoy y quedan los de mañana, sin llevar cuentas de ids.
+/// de los próximos días que quepan en el tope de iOS (ver [planReminders]).
+/// Así, al cumplir una meta se van los de hoy y quedan los de mañana en
+/// adelante, sin llevar cuentas de ids.
 class ReminderService {
   final ReminderScheduler _scheduler;
   final AppLocalizations Function() _l10n;

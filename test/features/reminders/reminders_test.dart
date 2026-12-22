@@ -26,6 +26,7 @@ Habit habit({
   bool enabled = true,
   bool archived = false,
   int sortOrder = 0,
+  String? message,
 }) => Habit(
   id: id,
   name: name,
@@ -40,6 +41,7 @@ Habit habit({
   createdAt: DateTime(2026),
   reminderEnabled: enabled,
   reminderTimes: encodeReminderTimes(times.map(ReminderTime.tryParse).nonNulls),
+  reminderMessage: message,
 );
 
 List<PlannedReminder> plan(
@@ -97,14 +99,65 @@ void main() {
   final es = lookupAppLocalizations(const Locale('es'));
 
   group('qué se programa', () {
-    test('horas futuras de las próximas 48 h, en orden', () {
+    test('horas futuras hasta donde alcanza el tope, en orden', () {
+      // 2 al día -> 30 días (máximo), contados desde ahora.
       final p = plan([habit()]);
-      expect(p.map((r) => r.at), [
+      expect(p, hasLength(60));
+      expect(p.take(3).map((r) => r.at), [
         DateTime(2026, 12, 19, 20), // hoy 08:00 ya pasó
         DateTime(2026, 12, 20, 8),
         DateTime(2026, 12, 20, 20),
-        DateTime(2026, 12, 21, 8), // 21 a las 20:00 queda fuera de 48 h
       ]);
+      expect(p.last.at, DateTime(2027, 1, 18, 8)); // corte: 18 ene 12:00
+    });
+
+    test('días hacia adelante: 64 / recordatorios por día, entre 2 y 30', () {
+      expect(reminderDaysAhead(0), 30);
+      expect(reminderDaysAhead(1), 30);
+      expect(reminderDaysAhead(2), 30);
+      expect(reminderDaysAhead(3), 21);
+      expect(reminderDaysAhead(10), 6);
+      expect(reminderDaysAhead(32), 2);
+      expect(reminderDaysAhead(40), 2);
+      expect(reminderDaysAhead(100), 2);
+    });
+
+    test('1 al día -> 30 días', () {
+      final p = plan([
+        habit(times: const ['20:00']),
+      ]);
+      expect(p, hasLength(30));
+      expect(p.first.at, DateTime(2026, 12, 19, 20));
+      expect(p.last.at, DateTime(2027, 1, 17, 20));
+    });
+
+    test('3 al día (entre varios hábitos) -> 21 días', () {
+      final p = plan([
+        habit(id: 1),
+        habit(id: 2, times: const ['18:00']),
+        // No cuentan para el total.
+        habit(id: 3, enabled: false),
+        habit(id: 4, archived: true),
+      ]);
+      expect(p, hasLength(63));
+      expect(p.last.at, DateTime(2027, 1, 9, 8)); // corte: 9 ene 12:00
+    });
+
+    test('40 al día -> 2 días, recortado a los 64 más cercanos', () {
+      final habits = [
+        for (var i = 1; i <= 8; i++)
+          habit(
+            id: i,
+            sortOrder: i,
+            times: const ['13:00', '15:00', '17:00', '19:00', '21:00'],
+          ),
+      ];
+      expect(plan(habits, limit: 1000), hasLength(80));
+      final p = plan(habits);
+      expect(p, hasLength(maxPendingReminders));
+      expect(p.where((r) => r.at.day == 19), hasLength(40)); // hoy, completo
+      expect(p.where((r) => r.at.day == 20), hasLength(24));
+      expect(p.last.at, DateTime(2026, 12, 20, 17));
     });
 
     test('apagados, archivados o sin horas no se programan', () {
@@ -119,9 +172,11 @@ void main() {
     });
 
     test('diario cumplido hoy: nada hoy, mañana sí (en ceros)', () {
+      final before = plan([habit()], today: {1: 7});
       final p = plan([habit()], today: {1: 8});
       expect(p.first.at, DateTime(2026, 12, 20, 8));
-      expect(p.every((r) => r.at.day != 19), isTrue);
+      // Solo se fue el de hoy; todos los demás siguen.
+      expect(p.map((r) => r.at), before.skip(1).map((r) => r.at));
       expect(p.first.progress.value, 0);
     });
 
@@ -133,12 +188,9 @@ void main() {
         times: const ['21:00'],
       );
       final p = plan([h], week: {1: 200});
-      // sáb 19 y dom 20 se saltan; lun 21 21:00 queda fuera de 48 h.
-      expect(p, isEmpty);
-
-      final p2 = plan([h.copyWith(reminderTimes: '["09:00"]')], week: {1: 200});
-      expect(p2.single.at, DateTime(2026, 12, 21, 9));
-      expect(p2.single.progress.value, 0); // semana nueva
+      // sáb 19 y dom 20 se saltan.
+      expect(p.first.at, DateTime(2026, 12, 21, 21));
+      expect(p.first.progress.value, 0); // semana nueva
     });
 
     test('semanal: también suena diario mientras no se cumpla', () {
@@ -150,12 +202,13 @@ void main() {
         times: const ['18:00'],
       );
       final p = plan([h], week: {1: 1});
-      // lun 21 18:00 queda fuera de las 48 h (terminan lun 21 12:00).
-      expect(p.map((r) => r.at), [
+      expect(p.take(3).map((r) => r.at), [
         DateTime(2026, 12, 19, 18),
         DateTime(2026, 12, 20, 18),
+        DateTime(2026, 12, 21, 18),
       ]);
-      expect(p.first.progress.value, 1);
+      // El lunes empieza semana nueva.
+      expect(p.take(3).map((r) => r.progress.value), [1, 1, 0]);
     });
 
     test('Sí/No semanal ya marcado hoy: hoy no molesta', () {
@@ -222,7 +275,7 @@ void main() {
         ReminderInputs(habits: [habit()], todayValues: {1: 3}, weekValues: {}),
       );
       expect(scheduler.calls.first, 'cancelAll');
-      expect(scheduler.pending.keys, [1, 2, 3, 4]);
+      expect(scheduler.pending.keys, [for (var i = 1; i <= 60; i++) i]);
       expect(scheduler.pending[1]!.title, '💧 Agua');
       expect(scheduler.pending[1]!.at, DateTime(2026, 12, 19, 20));
     });
@@ -279,6 +332,15 @@ void main() {
       );
     });
 
+    test('mensaje propio: reemplaza al genérico, el título queda igual', () {
+      const message = '¿Ya fuiste al gym, papu? 💪';
+      final p = plan([habit(icon: 'gym', name: 'Gym', message: message)]);
+      expect(reminderText(es, p.first), (title: '🏋️ Gym', body: message));
+
+      // Vacío o solo espacios: el genérico.
+      expect(bodyFor(habit(message: '  ')), contains('8 vasos'));
+    });
+
     test(
       'al cumplir la meta se van los de hoy y quedan los de mañana',
       () async {
@@ -286,15 +348,16 @@ void main() {
         await service.reschedule(
           ReminderInputs(habits: [h], todayValues: {1: 7}, weekValues: {}),
         );
-        expect(scheduler.pending.values.map((r) => r.at.day), contains(19));
+        final today = DateTime(2026, 12, 19, 20);
+        final before = scheduler.pending.values.map((r) => r.at).toList();
+        expect(before.first, today);
         expect(scheduler.pending[1]!.body, contains('Llevas 7'));
 
         await service.reschedule(
           ReminderInputs(habits: [h], todayValues: {1: 8}, weekValues: {}),
         );
-        final days = scheduler.pending.values.map((r) => r.at.day);
-        expect(days, isNot(contains(19)));
-        expect(days, containsAll([20, 21]));
+        final after = scheduler.pending.values.map((r) => r.at);
+        expect(after, before.where((at) => at != today));
         // Mañana empieza en ceros.
         expect(scheduler.pending[1]!.body, contains('Llevas 0'));
       },
@@ -343,10 +406,7 @@ void main() {
       }
       await service.idle;
       expect(scheduler.calls.first, 'init');
-      expect(
-        scheduler.pending.values.map((r) => r.at.day),
-        isNot(contains(19)),
-      );
+      expect(scheduler.pending[1]!.at, DateTime(2026, 12, 20, 8));
 
       // Sin datos nuevos (p. ej. al volver a primer plano) reusa los últimos.
       scheduler.pending.clear();

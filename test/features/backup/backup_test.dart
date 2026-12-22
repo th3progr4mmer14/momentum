@@ -47,6 +47,7 @@ void main() {
         createdAt: Value(DateTime(2026, 3, 4, 5, 6, 7)),
         reminderEnabled: const Value(true),
         reminderTimes: const Value('["08:00","20:30"]'),
+        reminderMessage: const Value('¿Ya tomaste agua, papu? 💧'),
       ),
     );
     final borrar = await dao.createHabit(
@@ -113,6 +114,8 @@ void main() {
       expect(estudiar.createdAt, DateTime(2025, 11, 30, 23, 59, 59));
       expect(habits.first.reminderEnabled, isTrue);
       expect(habits.first.reminderTimes, '["08:00","20:30"]');
+      expect(habits.first.reminderMessage, '¿Ya tomaste agua, papu? 💧');
+      expect(habits.last.reminderMessage, isNull);
 
       // Los logs siguen apuntando a sus hábitos (y el cascade sigue vivo).
       await target.habitsDao.deleteHabit(3);
@@ -126,7 +129,7 @@ void main() {
               as Map<String, Object?>;
 
       expect(map['app'], 'momentum');
-      expect(map['formatVersion'], 2);
+      expect(map['formatVersion'], 3);
       expect(
         DateTime.parse(map['exportedAt']! as String).toLocal(),
         DateTime(2026, 12, 20, 9, 30),
@@ -140,6 +143,8 @@ void main() {
       expect(habits.first['createdAt'], endsWith('Z'));
       expect(habits.first['reminderEnabled'], true);
       expect(habits.first['reminderTimes'], ['08:00', '20:30']);
+      expect(habits.first['reminderMessage'], '¿Ya tomaste agua, papu? 💧');
+      expect(habits.last, containsPair('reminderMessage', null));
       expect(habits.last['reminderEnabled'], false);
       expect(habits.last['reminderTimes'], isEmpty);
       final logs = (map['logs']! as List).cast<Map<String, Object?>>();
@@ -229,7 +234,7 @@ void main() {
 
     test('formatVersion desconocido', () async {
       await expectRejected(
-        edit((m) => m['formatVersion'] = 3),
+        edit((m) => m['formatVersion'] = 4),
         BackupErrorCode.unsupportedVersion,
       );
       await expectRejected(
@@ -262,6 +267,9 @@ void main() {
         (m) => m.remove('logs'),
         (m) => m['exportedAt'] = 5,
         (m) => firstHabit(m)['reminderEnabled'] = 'sí',
+        (m) => firstHabit(m)['reminderMessage'] = 5,
+        (m) => firstHabit(m)['reminderMessage'] = 'a' * 81,
+        (m) => firstHabit(m).remove('reminderMessage'),
         (m) => firstHabit(m)['reminderTimes'] = ['8:00'],
         (m) => firstHabit(m)['reminderTimes'] = ['25:00'],
         (m) => firstHabit(m)['reminderTimes'] = ['08:00', '08:00'],
@@ -289,21 +297,59 @@ void main() {
     });
   });
 
+  test('mensaje de 80 emojis: cuenta caracteres, no unidades UTF-16', () async {
+    await seed(source);
+    final message = '💪' * 80;
+    final habit = (await habitsOf(source)).first;
+    await source.habitsDao.updateHabit(
+      habit.copyWith(reminderMessage: Value(message)),
+    );
+    final svc = serviceFor(target);
+    await svc.importReplacing(svc.parse(await serviceFor(source).exportJson()));
+    expect((await habitsOf(target)).first.reminderMessage, message);
+  });
+
+  test('formatVersion 2 (sin mensaje): conserva los recordatorios', () async {
+    await seed(source);
+    final v3 =
+        jsonDecode(await serviceFor(source).exportJson())
+            as Map<String, Object?>;
+    final v2 = {
+      ...v3,
+      'formatVersion': 2,
+      'habits': [
+        for (final h in (v3['habits']! as List).cast<Map<String, Object?>>())
+          {...h}..remove('reminderMessage'),
+      ],
+    };
+
+    final svc = serviceFor(target);
+    await svc.importReplacing(svc.parse(jsonEncode(v2)));
+
+    expect(await habitsOf(target), [
+      for (final h in await habitsOf(source))
+        h.copyWith(reminderMessage: const Value(null)),
+    ]);
+    expect(await logsOf(target), await logsOf(source));
+  });
+
   group('formatVersion 1 (sin recordatorios)', () {
     test('importa bien y deja los recordatorios apagados', () async {
       await seed(source);
-      final v2 =
+      final latest =
           jsonDecode(await serviceFor(source).exportJson())
               as Map<String, Object?>;
       // Así se veía un respaldo de la fase 5.
       final v1 = {
-        ...v2,
+        ...latest,
         'formatVersion': 1,
         'habits': [
-          for (final h in (v2['habits']! as List).cast<Map<String, Object?>>())
+          for (final h
+              in (latest['habits']! as List).cast<Map<String, Object?>>())
             {...h}
               ..remove('reminderEnabled')
-              ..remove('reminderTimes'),
+              ..remove('reminderTimes')
+              ..remove('reminderMessage'),
         ],
       };
 
@@ -317,7 +363,11 @@ void main() {
       // Todo lo demás, idéntico.
       expect(imported, [
         for (final h in original)
-          h.copyWith(reminderEnabled: false, reminderTimes: '[]'),
+          h.copyWith(
+            reminderEnabled: false,
+            reminderTimes: '[]',
+            reminderMessage: const Value(null),
+          ),
       ]);
       expect(await logsOf(target), await logsOf(source));
     });

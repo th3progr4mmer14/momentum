@@ -550,6 +550,8 @@
       }
     }
   },
+  "habitReminderMessage": "Mensaje del recordatorio (opcional)",
+  "habitReminderMessageHint": "Ej. ¿Ya fuiste al gym? 💪",
   "habitReminderTooltip": "Recordatorios: {times}",
   "@habitReminderTooltip": {
     "placeholders": {

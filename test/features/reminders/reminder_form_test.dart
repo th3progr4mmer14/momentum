@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:momentum/core/database/app_database.dart';
@@ -30,6 +31,20 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final prefs = await SharedPreferences.getInstance();
+    // Con una pantalla debajo, para que guardar pueda cerrar el formulario.
+    final router = GoRouter(
+      initialLocation: '/form',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('lista')),
+          routes: [
+            GoRoute(path: 'form', builder: (_, _) => const HabitFormScreen()),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -38,11 +53,11 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           reminderSchedulerProvider.overrideWithValue(scheduler),
         ],
-        child: const MaterialApp(
-          locale: Locale('es'),
+        child: MaterialApp.router(
+          locale: const Locale('es'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: HabitFormScreen(),
+          routerConfig: router,
         ),
       ),
     );
@@ -85,6 +100,38 @@ void main() {
 
     expect(find.byType(InputChip), findsOneWidget);
     expect(find.text('Agregar hora'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('mensaje: solo con recordatorio activo, máximo 80, se guarda', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    final field = find.widgetWithText(
+      TextFormField,
+      'Mensaje del recordatorio (opcional)',
+    );
+    expect(field, findsNothing);
+
+    await tester.tap(find.text('Recordatorio'));
+    await tester.pumpAndSettle();
+    await acceptTimePicker(tester);
+    expect(field, findsOneWidget);
+
+    await tester.enterText(field, 'a' * 100);
+    await tester.pump();
+    expect(find.text('a' * 80), findsOneWidget);
+
+    await tester.enterText(field, '  ¿Ya fuiste al gym, papu? 💪 ');
+    await tester.enterText(find.byType(TextFormField).first, 'Gym');
+    await tester.pump();
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(find.text('lista'), findsOneWidget);
+
+    final habit = await tester.runAsync(() => db.select(db.habits).getSingle());
+    expect(habit!.reminderMessage, '¿Ya fuiste al gym, papu? 💪');
+    expect(habit.reminderEnabled, isTrue);
     await unmount(tester);
   });
 

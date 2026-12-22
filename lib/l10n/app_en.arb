@@ -406,6 +406,8 @@
       }
     }
   },
+  "habitReminderMessage": "Reminder message (optional)",
+  "habitReminderMessageHint": "E.g. Have you hit the gym yet? 💪",
   "habitReminderTooltip": "Reminders: {times}",
   "@habitReminderTooltip": {
     "placeholders": {

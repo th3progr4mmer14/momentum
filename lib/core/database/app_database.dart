@@ -13,7 +13,7 @@ class AppDatabase extends _$AppDatabase {
     : super(e ?? driftDatabase(name: 'momentum_db'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -24,6 +24,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await m.addColumn(habits, habits.reminderEnabled);
         await m.addColumn(habits, habits.reminderTimes);
+      }
+      // v2 -> v3: mensaje propio del recordatorio (null = genérico).
+      if (from < 3) {
+        await m.addColumn(habits, habits.reminderMessage);
       }
     },
     beforeOpen: (details) async {

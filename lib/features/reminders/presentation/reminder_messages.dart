@@ -1,12 +1,14 @@
 import '../../../l10n/app_localizations.dart';
 import '../../habits/data/tables.dart';
 import '../../habits/domain/format_minutes.dart';
+import '../../habits/domain/reminder_times.dart';
 import '../../habits/presentation/habit_style.dart';
 import '../domain/reminder_plan.dart';
 
 /// Título y cuerpo de un recordatorio.
 typedef ReminderText = ({String title, String body});
 
+/// Si el hábito tiene mensaje propio, ese es el cuerpo. Si no:
 /// "💧 Agua" + cuerpo según tipo y periodo, con el progreso que tendrá el
 /// hábito cuando suene. Ejemplos (es):
 /// - count diario:    "¿Ya completaste tus 8 vasos? Llevas 3."
@@ -18,7 +20,8 @@ ReminderText reminderText(AppLocalizations l, PlannedReminder r) {
   final unit = habit.unit?.trim() ?? '';
   final weekly = habit.period == HabitPeriod.weekly;
 
-  final body = switch (habit.type) {
+  final custom = normalizeReminderMessage(habit.reminderMessage);
+  final generic = switch (habit.type) {
     HabitType.check when weekly => l.reminderCheckWeekly(
       l.habitDaysProgress(p.value, p.target),
     ),
@@ -39,5 +42,8 @@ ReminderText reminderText(AppLocalizations l, PlannedReminder r) {
       formatMinutes(p.target - p.value),
     ),
   };
-  return (title: '${habitEmojiFor(habit.icon)} ${habit.name}', body: body);
+  return (
+    title: '${habitEmojiFor(habit.icon)} ${habit.name}',
+    body: custom ?? generic,
+  );
 }

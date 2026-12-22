@@ -110,6 +110,7 @@ class HabitsController {
     required int sortOrder,
     bool reminderEnabled = false,
     List<ReminderTime> reminderTimes = const [],
+    String? reminderMessage,
   }) {
     return _dao.createHabit(
       HabitsCompanion.insert(
@@ -123,6 +124,7 @@ class HabitsController {
         sortOrder: Value(sortOrder),
         reminderEnabled: Value(reminderEnabled && reminderTimes.isNotEmpty),
         reminderTimes: Value(encodeReminderTimes(reminderTimes)),
+        reminderMessage: Value(normalizeReminderMessage(reminderMessage)),
       ),
     );
   }

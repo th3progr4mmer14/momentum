@@ -47,6 +47,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
   late HabitPeriod _period;
   late bool _reminderEnabled;
   late List<ReminderTime> _reminderTimes;
+  late final TextEditingController _reminderMessage;
   bool _saving = false;
 
   @override
@@ -82,6 +83,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     _reminderTimes = e == null ? [] : decodeReminderTimes(e.reminderTimes);
     _reminderEnabled =
         (e?.reminderEnabled ?? false) && _reminderTimes.isNotEmpty;
+    _reminderMessage = TextEditingController(text: e?.reminderMessage ?? '');
 
     // La vista previa se actualiza mientras escribes.
     for (final c in [_name, _target, _unit, _hours, _minutes]) {
@@ -98,6 +100,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     _unit.dispose();
     _hours.dispose();
     _minutes.dispose();
+    _reminderMessage.dispose();
     super.dispose();
   }
 
@@ -177,6 +180,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       createdAt: _existing?.createdAt ?? DateTime(2000),
       reminderEnabled: _reminderOn,
       reminderTimes: encodeReminderTimes(_reminderTimes),
+      reminderMessage: normalizeReminderMessage(_reminderMessage.text),
     );
   }
 
@@ -203,6 +207,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
         sortOrder: nextOrder,
         reminderEnabled: _reminderOn,
         reminderTimes: _reminderTimes,
+        reminderMessage: _reminderMessage.text,
       );
     } else {
       await ctrl.update(
@@ -216,6 +221,9 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
           period: _period,
           reminderEnabled: _reminderOn,
           reminderTimes: encodeReminderTimes(_reminderTimes),
+          reminderMessage: Value(
+            normalizeReminderMessage(_reminderMessage.text),
+          ),
         ),
       );
     }
@@ -447,6 +455,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                 HabitReminderField(
                   enabled: _reminderEnabled,
                   times: _reminderTimes,
+                  messageController: _reminderMessage,
                   onChanged: (enabled, times) => setState(() {
                     _reminderEnabled = enabled;
                     _reminderTimes = times;

@@ -6,9 +6,16 @@ import '../../habits/domain/reminder_times.dart';
 /// iOS solo guarda 64 notificaciones pendientes por app.
 const int maxPendingReminders = 64;
 
-/// Solo se programa lo que cae en las próximas 48 h. Se vuelve a calcular
-/// al abrir la app, al cambiar de día y con cada cambio de datos.
-const Duration reminderWindow = Duration(hours: 48);
+/// Límites de los días hacia adelante que se programan.
+const int minReminderDays = 2;
+const int maxReminderDays = 30;
+
+/// Cuántos días hacia adelante caben en el tope de iOS con [perDay]
+/// recordatorios diarios en total: 3 al día -> 21 días. Con más de 32 al día
+/// no caben ni 2 días completos; ahí manda el tope ([planReminders] recorta).
+int reminderDaysAhead(int perDay) => perDay <= 0
+    ? maxReminderDays
+    : (maxPendingReminders ~/ perDay).clamp(minReminderDays, maxReminderDays);
 
 /// Un recordatorio concreto: un hábito a una fecha/hora, con el progreso que
 /// tendrá en ese momento según lo que se sabe ahora.
@@ -38,7 +45,9 @@ bool _sameDay(DateTime a, DateTime b) =>
 ///
 /// - Solo hábitos no archivados con el recordatorio activo y al menos una
 ///   hora. Los semanales también suenan diario.
-/// - Solo horas futuras dentro de [reminderWindow].
+/// - Solo horas futuras dentro de los próximos [reminderDaysAhead] días,
+///   contados desde [now] según el total de recordatorios por día. Se vuelve
+///   a calcular al abrir la app, al cambiar de día y con cada cambio de datos.
 /// - Si el periodo ya está cumplido, no se molesta: un diario cumplido hoy
 ///   no suena hoy (mañana sí); un semanal cumplido no suena el resto de la
 ///   semana. Un Sí/No semanal ya marcado hoy tampoco suena hoy.
@@ -54,17 +63,31 @@ List<PlannedReminder> planReminders({
   required DateTime now,
   int limit = maxPendingReminders,
 }) {
-  final end = now.add(reminderWindow);
-  final thisWeek = weekStart(now);
-  final planned = <PlannedReminder>[];
-
+  final active = <(Habit, List<ReminderTime>)>[];
   for (final habit in habits) {
     if (habit.archived || !habit.reminderEnabled) continue;
     final times = decodeReminderTimes(habit.reminderTimes);
-    if (times.isEmpty) continue;
+    if (times.isNotEmpty) active.add((habit, times));
+  }
 
-    // Hoy, mañana y pasado: con 48 h nunca hace falta más.
-    for (var offset = 0; offset <= 2; offset++) {
+  final days = reminderDaysAhead(
+    active.fold(0, (sum, entry) => sum + entry.$2.length),
+  );
+  // Misma hora, [days] días después (por calendario: un cambio de horario no
+  // mueve el corte).
+  final end = DateTime(
+    now.year,
+    now.month,
+    now.day + days,
+    now.hour,
+    now.minute,
+    now.second,
+  );
+  final thisWeek = weekStart(now);
+  final planned = <PlannedReminder>[];
+
+  for (final (habit, times) in active) {
+    for (var offset = 0; offset <= days; offset++) {
       final day = DateTime(now.year, now.month, now.day + offset);
       final isToday = offset == 0;
       final sameWeek = weekStart(day) == thisWeek;

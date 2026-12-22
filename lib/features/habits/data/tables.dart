@@ -31,6 +31,12 @@ class Habits extends Table {
   /// Horas "HH:mm" como texto JSON, p. ej. '["08:00","20:30"]' (máx. 5).
   /// Se lee y escribe con domain/reminder_times.dart.
   TextColumn get reminderTimes => text().withDefault(const Constant('[]'))();
+
+  // ---- v3: mensaje propio ----
+  /// Cuerpo de la notificación; null = el genérico según tipo y periodo.
+  /// Máx. 80 caracteres, que valida el formulario (contando un emoji como
+  /// uno; withLength contaría unidades UTF-16 y rechazaría textos válidos).
+  TextColumn get reminderMessage => text().nullable()();
 }
 
 /// Progreso: UNA fila por hábito por día, y se le va sumando.

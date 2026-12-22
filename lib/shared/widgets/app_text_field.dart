@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class AppTextField extends StatefulWidget {
   final TextEditingController controller;
   final String label;
+  final String? hint;
   final IconData? icon;
   final bool isPassword;
   final TextInputType? keyboardType;
@@ -13,6 +14,7 @@ class AppTextField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.label,
+    this.hint,
     this.icon,
     this.isPassword = false,
     this.keyboardType,
@@ -37,6 +39,7 @@ class _AppTextFieldState extends State<AppTextField> {
       maxLength: widget.maxLength,
       decoration: InputDecoration(
         labelText: widget.label,
+        hintText: widget.hint,
         prefixIcon: widget.icon != null ? Icon(widget.icon) : null,
         suffixIcon: widget.isPassword
             ? IconButton(

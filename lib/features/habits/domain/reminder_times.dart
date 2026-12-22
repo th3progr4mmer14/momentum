@@ -65,3 +65,12 @@ List<ReminderTime> decodeReminderTimes(String raw) {
 /// Horas -> texto de la columna: '["08:00","20:30"]'.
 String encodeReminderTimes(Iterable<ReminderTime> times) =>
     jsonEncode([for (final t in normalizeReminderTimes(times)) t.format()]);
+
+/// Máximo de caracteres del mensaje propio de un recordatorio.
+const int maxReminderMessageLength = 80;
+
+/// Mensaje sin espacios sobrantes; null si está vacío (= usar el genérico).
+String? normalizeReminderMessage(String? text) {
+  final t = text?.trim() ?? '';
+  return t.isEmpty ? null : t;
+}

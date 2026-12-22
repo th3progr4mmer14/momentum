@@ -15,14 +15,44 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  test('v1 -> v2: el esquema migrado es igual al de una BD nueva', () async {
-    final connection = await verifier.startAt(1);
-    final db = AppDatabase(connection);
-    await verifier.migrateAndValidate(db, 2);
+  for (final from in [1, 2]) {
+    test(
+      'v$from -> v3: el esquema migrado es igual al de una BD nueva',
+      () async {
+        final connection = await verifier.startAt(from);
+        final db = AppDatabase(connection);
+        await verifier.migrateAndValidate(db, 3);
+        await db.close();
+      },
+    );
+  }
+
+  test('v2 -> v3: conserva los recordatorios, sin mensaje propio', () async {
+    final schema = await verifier.schemaAt(2);
+    schema.rawDatabase.execute(
+      "INSERT INTO habits (id, name, color, icon, type, target, unit, period, "
+      "sort_order, archived, created_at, reminder_enabled, reminder_times) "
+      "VALUES (1, 'Agua', 1, 'water', 'count', 8, 'vasos', 'daily', 0, 0, "
+      "1767225600, 1, '[\"08:00\"]')",
+    );
+    schema.rawDatabase.execute(
+      "INSERT INTO habit_logs (id, habit_id, day, value) VALUES "
+      "(1, 1, '2026-12-19', 5)",
+    );
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 3);
+
+    final habit = await db.select(db.habits).getSingle();
+    expect(habit.name, 'Agua');
+    expect(habit.reminderEnabled, isTrue);
+    expect(habit.reminderTimes, '["08:00"]');
+    expect(habit.reminderMessage, isNull);
+    expect((await db.select(db.habitLogs).getSingle()).value, 5);
     await db.close();
   });
 
-  test('v1 -> v2: los hábitos existentes quedan sin recordatorios', () async {
+  test('v1 -> v3: los hábitos existentes quedan sin recordatorios', () async {
     final schema = await verifier.schemaAt(1);
     // Datos tal como los dejaba la v1 (created_at en segundos Unix).
     schema.rawDatabase.execute(
@@ -37,12 +67,13 @@ void main() {
     );
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 2);
+    await verifier.migrateAndValidate(db, 3);
 
     final habits = await db.select(db.habits).get();
     expect(habits.map((h) => h.name), ['Agua', 'Gym']);
     expect(habits.map((h) => h.reminderEnabled), [false, false]);
     expect(habits.map((h) => h.reminderTimes), ['[]', '[]']);
+    expect(habits.map((h) => h.reminderMessage), [null, null]);
     // Lo demás sigue intacto.
     expect(habits.first.type, HabitType.count);
     expect(habits.first.unit, 'vasos');

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/l10n_x.dart';
+import '../../../../shared/widgets/app_text_field.dart';
 import '../../../reminders/presentation/reminder_permission.dart';
 import '../../domain/reminder_times.dart';
 
@@ -12,10 +13,12 @@ String formatReminderTime(BuildContext context, ReminderTime t) =>
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
 
-/// Switch "Recordatorio" + horas (agregar, cambiar, quitar; máximo 5).
+/// Switch "Recordatorio" + horas (agregar, cambiar, quitar; máximo 5) +
+/// mensaje propio opcional.
 class HabitReminderField extends ConsumerWidget {
   final bool enabled;
   final List<ReminderTime> times;
+  final TextEditingController messageController;
   final void Function(bool enabled, List<ReminderTime> times) onChanged;
 
   static const _defaultTime = ReminderTime(20, 0);
@@ -24,6 +27,7 @@ class HabitReminderField extends ConsumerWidget {
     super.key,
     required this.enabled,
     required this.times,
+    required this.messageController,
     required this.onChanged,
   });
 
@@ -101,7 +105,7 @@ class HabitReminderField extends ConsumerWidget {
           value: enabled,
           onChanged: (on) => _toggle(context, ref, on),
         ),
-        if (enabled)
+        if (enabled) ...[
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -130,6 +134,15 @@ class HabitReminderField extends ConsumerWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 16),
+          AppTextField(
+            controller: messageController,
+            label: l.habitReminderMessage,
+            hint: l.habitReminderMessageHint,
+            icon: Icons.chat_bubble_outline,
+            maxLength: maxReminderMessageLength,
+          ),
+        ],
       ],
     );
   }
