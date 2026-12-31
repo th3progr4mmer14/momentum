@@ -72,6 +72,8 @@ dev_dependencies:
   change_app_package_name: ^1.5.0
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -133,3 +135,30 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Ícono. Regenerar: dart run flutter_launcher_icons
+# Ojo: la herramienta cambia por error, en ios/Runner.xcodeproj,
+# ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS a "AppIcon";
+# hay que regresarlo a YES.
+flutter_launcher_icons:
+  image_path: assets/branding/momentum_icon.png
+  ios: true
+  remove_alpha_ios: true
+  android: true
+  min_sdk_android: 21
+  adaptive_icon_background: "#0E0D14"
+  adaptive_icon_foreground: assets/branding/momentum_splash_logo.png
+  adaptive_icon_foreground_inset: 16
+
+# Splash nativa. Regenerar: dart run flutter_native_splash:create
+# Siempre oscura, también con tema claro. La imagen se toma a 4x: 816 px son
+# 204 pt y el anillo mide ~160 pt (40% del ancho). La primera pantalla de
+# Flutter usa ese mismo tamaño (lib/core/launch/launch_overlay.dart).
+flutter_native_splash:
+  color: "#0E0D14"
+  image: assets/branding/momentum_splash_816.png
+  ios_content_mode: center
+  web: false
+  android_12:
+    color: "#0E0D14"
+    image: assets/branding/momentum_splash_android12.png

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/config/app_modules.dart';
+import 'core/launch/launch_overlay.dart';
+import 'core/launch/launch_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/theme/app_theme.dart';
@@ -65,6 +67,7 @@ class _AppState extends ConsumerState<App> {
   /// Widget de la pantalla de inicio: muestra hoy, así que abre la lista en
   /// hoy aunque se estuviera viendo otro día u otra pantalla.
   void _openFromWidget() {
+    ref.read(launchControllerProvider.notifier).enterDirectly();
     ref.invalidate(selectedDayProvider);
     ref.read(routerProvider).go(AppRoutes.habits);
   }
@@ -72,6 +75,7 @@ class _AppState extends ConsumerState<App> {
   /// Recordatorio: la lista de hábitos. Temporizador: su pantalla, que
   /// registra el tiempo y muestra el resumen.
   void _openNotification(String? payload) {
+    ref.read(launchControllerProvider.notifier).enterDirectly();
     final router = ref.read(routerProvider);
     final habitId = timerHabitId(payload);
     if (habitId == null) return router.go(AppRoutes.habits);
@@ -112,7 +116,9 @@ class _AppState extends ConsumerState<App> {
         value: Theme.of(context).brightness == Brightness.dark
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
-        child: AppModules.habits ? TimerHost(child: child!) : child!,
+        child: LaunchOverlay(
+          child: AppModules.habits ? TimerHost(child: child!) : child!,
+        ),
       ),
       onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
