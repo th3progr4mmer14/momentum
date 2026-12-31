@@ -256,8 +256,8 @@
   },
   "backupSaved": "Backup saved",
   "backupExportFailed": "Couldn't create the backup",
-  "backupReminderNever": "You haven't backed up your habits yet",
-  "backupReminderDays": "You haven't backed up your habits in {count} days",
+  "backupReminderNever": "No backup yet",
+  "backupReminderDays": "{count} days since backup",
   "@backupReminderDays": {
     "placeholders": {
       "count": {

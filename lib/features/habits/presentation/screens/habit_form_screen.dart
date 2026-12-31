@@ -413,6 +413,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                     Text(l.habitMoment, style: labelStyle),
                     const SizedBox(height: 10),
                     PillSelector<HabitMoment>(
+                      columns: 2,
                       options: [
                         for (final m in HabitMoment.values)
                           PillOption(m, momentLabel(l, m), momentIcon(m)),

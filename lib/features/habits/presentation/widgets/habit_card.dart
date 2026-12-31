@@ -86,6 +86,9 @@ class _CardColors {
   final Color onAccent;
   final Color track;
 
+  /// Días sin cumplir y palomita apagada: siempre 3:1 contra la card.
+  final Color faint;
+
   const _CardColors({
     required this.base,
     required this.charge,
@@ -94,6 +97,7 @@ class _CardColors {
     required this.accent,
     required this.onAccent,
     required this.track,
+    required this.faint,
   });
 
   factory _CardColors.of(ColorScheme scheme, Color color, double lit) {
@@ -113,6 +117,10 @@ class _CardColors {
       ),
       accent: mix(color, ink),
       onAccent: mix(ink, color),
+      faint: mix(
+        visibleOn(over(0.15), scheme.onSurface),
+        visibleOn(color, ink),
+      ),
       track: mix(
         scheme.onSurface.withValues(alpha: 0.16),
         ink.withValues(alpha: 0.18),
@@ -129,6 +137,7 @@ class HabitCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// Botón de la derecha: toggle (check), +1 (count) o +15 min (duration).
+  /// En count / duration no hace nada si la meta ya está cumplida.
   final VoidCallback? onAction;
 
   /// Pulsación larga en el botón (count / duration): ajuste exacto.
@@ -414,7 +423,7 @@ class _RecentPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round
-        ..color = colors.track;
+        ..color = colors.faint;
       canvas.drawOval(ring, paint);
       if (f > 0) {
         canvas.drawArc(
@@ -432,7 +441,7 @@ class _RecentPainter extends CustomPainter {
   bool shouldRepaint(_RecentPainter old) =>
       !listEquals(old.days, days) ||
       old.colors.accent != colors.accent ||
-      old.colors.track != colors.track;
+      old.colors.faint != colors.faint;
 }
 
 class _ActionButton extends StatelessWidget {
@@ -454,24 +463,31 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final isCheck = habit.type == HabitType.check;
-    final checked = isCheck && progress.doneToday;
+    // Contador / tiempo: con la meta cumplida es una palomita y el toque ya no
+    // suma (para no pasarse sin querer); el ajuste sigue en la pulsación larga.
+    final locked = !isCheck && progress.isCompleted;
+    final checked = isCheck ? progress.doneToday : locked;
     final step = habit.type == HabitType.count
         ? '+1'
         : '+${formatMinutes(habitDurationStep)}';
     final label = switch (habit.type) {
+      _ when locked => l.habitCompleted,
       HabitType.check => checked ? l.habitMarkUndone : l.habitMarkDone,
       HabitType.count => l.habitAddOne,
       HabitType.duration => step,
     };
 
     return Semantics(
+      // Nodo propio: sin onTap se fundiría con el de la card.
+      container: true,
       button: true,
       label: label,
       excludeSemantics: true,
-      onTap: onPressed,
+      onTap: locked ? null : onPressed,
       onLongPress: onLongPress,
       child: InkResponse(
-        onTap: onPressed,
+        // Vacío y no null: con null el toque abriría el hábito (la card).
+        onTap: locked ? () {} : onPressed,
         onLongPress: onLongPress,
         radius: 34,
         child: ProgressRing(
@@ -490,14 +506,14 @@ class _ActionButton extends StatelessWidget {
               color: colors.accent.withValues(alpha: checked ? 1 : 0),
               shape: BoxShape.circle,
             ),
-            child: isCheck
+            child: isCheck || locked
                 ? Stack(
                     alignment: Alignment.center,
                     children: [
                       if (!checked)
                         CustomPaint(
                           size: const Size.square(26),
-                          painter: _GhostCheckPainter(colors.track),
+                          painter: _GhostCheckPainter(colors.faint),
                         ),
                       AnimatedCheck(
                         checked: checked,

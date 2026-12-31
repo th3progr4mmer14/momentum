@@ -6,7 +6,7 @@ import '../../../habits/presentation/providers/habits_controller.dart';
 import '../backup_actions.dart';
 import '../providers/backup_providers.dart';
 
-/// Aviso discreto: "Hace N días que no respaldas tus hábitos".
+/// Aviso de una línea: "N días sin respaldar", botón y X (ocultar por hoy).
 /// La lista decide cuándo mostrarlo (showBackupReminderProvider).
 class BackupReminderBanner extends ConsumerWidget {
   const BackupReminderBanner({super.key});
@@ -20,44 +20,42 @@ class BackupReminderBanner extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.only(top: 4, bottom: 4),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 10, 6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        padding: const EdgeInsets.only(left: 14),
+        child: Row(
           children: [
-            Row(
-              children: [
-                Icon(Icons.save_alt_rounded, color: scheme.tertiary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    days == null
-                        ? l.backupReminderNever
-                        : l.backupReminderDays(days),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
-              ],
+            Icon(Icons.save_alt_rounded, size: 20, color: scheme.tertiary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                days == null
+                    ? l.backupReminderNever
+                    : l.backupReminderDays(days),
+                style: Theme.of(context).textTheme.labelLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () => ref
-                      .read(backupStatusProvider.notifier)
-                      .dismissReminderFor(ref.read(todayProvider)),
-                  child: Text(
-                    l.backupReminderDismiss,
-                    style: TextStyle(color: scheme.onSurfaceVariant),
-                  ),
+            // Builder: el origen de la hoja de Compartir es este botón.
+            Builder(
+              builder: (btnContext) => TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: scheme.brightness == Brightness.dark
+                      ? scheme.primary
+                      : null,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                 ),
-                // Builder: el origen de la hoja de Compartir es este botón.
-                Builder(
-                  builder: (btnContext) => TextButton(
-                    onPressed: () => exportBackup(btnContext, ref),
-                    child: Text(l.backupReminderAction),
-                  ),
-                ),
-              ],
+                onPressed: () => exportBackup(btnContext, ref),
+                child: Text(l.backupReminderAction),
+              ),
+            ),
+            IconButton(
+              tooltip: l.backupReminderDismiss,
+              iconSize: 20,
+              color: scheme.onSurfaceVariant,
+              onPressed: () => ref
+                  .read(backupStatusProvider.notifier)
+                  .dismissReminderFor(ref.read(todayProvider)),
+              icon: const Icon(Icons.close_rounded),
             ),
           ],
         ),

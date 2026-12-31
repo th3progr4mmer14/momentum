@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,8 @@ import 'package:momentum/core/database/database_providers.dart';
 import 'package:momentum/core/providers/providers.dart';
 import 'package:momentum/core/router/app_router.dart';
 import 'package:momentum/core/theme/app_theme.dart';
+import 'package:momentum/features/habits/data/tables.dart';
+import 'package:momentum/features/habits/presentation/widgets/habit_card.dart';
 import 'package:momentum/l10n/app_localizations.dart';
 
 void main() {
@@ -66,6 +69,94 @@ void main() {
     await settle();
     expect(find.text('Exportar respaldo'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('el final de cada lista queda por encima de la barra', (
+    tester,
+  ) async {
+    // Bajo, para que también Ajustes tenga que deslizarse.
+    tester.view.physicalSize = const Size(402, 500);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(top: 62, bottom: 34);
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+    await tester.runAsync(() async {
+      for (var i = 0; i < 8; i++) {
+        await db.habitsDao.createHabit(
+          HabitsCompanion.insert(
+            name: 'Hábito $i',
+            color: 0xFF3D8BFF,
+            icon: 'read',
+            type: HabitType.check,
+            period: HabitPeriod.daily,
+            sortOrder: Value(i),
+          ),
+        );
+      }
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: Consumer(
+          builder: (_, ref, _) => MaterialApp.router(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            routerConfig: ref.watch(routerProvider),
+          ),
+        ),
+      ),
+    );
+    Future<void> settle() async {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+    }
+
+    await settle();
+    final barTop = tester.getTopLeft(find.byType(BackdropFilter)).dy;
+
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await settle();
+    final last = find.ancestor(
+      of: find.text('Hábito 7'),
+      matching: find.byType(HabitCard),
+    );
+    expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(barTop - 16));
+
+    await tester.tap(find.text('Ajustes'));
+    await settle();
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await settle();
+    expect(
+      tester.getBottomLeft(find.text('Importar respaldo')).dy,
+      lessThan(barTop),
+    );
+
+    for (final tab in ['Estadísticas', 'Retos']) {
+      await tester.tap(find.text(tab));
+      await settle();
+      await tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -3000),
+      );
+      await settle();
+      expect(
+        tester.getBottomLeft(find.byType(SingleChildScrollView).last).dy,
+        lessThanOrEqualTo(barTop),
+        reason: tab,
+      );
+    }
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

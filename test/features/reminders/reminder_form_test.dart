@@ -152,4 +152,20 @@ void main() {
     expect(find.text('Máximo 5 horas'), findsOneWidget);
     await unmount(tester);
   });
+
+  testWidgets('momento del día: 2x2 con chips del mismo ancho', (tester) async {
+    await pumpForm(tester);
+    Rect chip(String label) => tester.getRect(
+      find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first,
+    );
+    final chips = [
+      for (final t in ['Mañana', 'Tarde', 'Noche', 'Cualquier hora']) chip(t),
+    ];
+    expect(chips.map((r) => r.size).toSet(), hasLength(1));
+    expect(chips[0].top, chips[1].top);
+    expect(chips[2].top, chips[3].top);
+    expect(chips[0].left, chips[2].left);
+    expect(chips[2].top, greaterThan(chips[0].bottom));
+    await unmount(tester);
+  });
 }

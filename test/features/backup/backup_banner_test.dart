@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:momentum/core/database/app_database.dart';
 import 'package:momentum/core/database/database_providers.dart';
 import 'package:momentum/core/providers/providers.dart';
+import 'package:momentum/features/backup/presentation/widgets/backup_reminder_banner.dart';
 import 'package:momentum/features/habits/data/tables.dart';
 import 'package:momentum/features/habits/presentation/providers/habits_controller.dart';
 import 'package:momentum/features/habits/presentation/screens/habits_screen.dart';
@@ -64,12 +65,17 @@ void main() {
     tester,
   ) async {
     await pumpList(tester, {});
-    expect(find.text('Aún no has respaldado tus hábitos'), findsOneWidget);
+    expect(find.text('Aún sin respaldo'), findsOneWidget);
     expect(find.text('Respaldar'), findsOneWidget);
+    // Una sola línea.
+    expect(
+      tester.getSize(find.byType(BackupReminderBanner)).height,
+      lessThanOrEqualTo(56),
+    );
 
-    await tester.tap(find.text('Ocultar por hoy'));
+    await tester.tap(find.byTooltip('Ocultar por hoy'));
     await tester.pumpAndSettle();
-    expect(find.text('Aún no has respaldado tus hábitos'), findsNothing);
+    expect(find.text('Aún sin respaldo'), findsNothing);
 
     final sp = await SharedPreferences.getInstance();
     expect(sp.getString('backup_reminder_dismissed_on'), isNotNull);
@@ -83,12 +89,11 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('respaldo de hace 8 días: "Hace 8 días..."', (tester) async {
+  testWidgets('respaldo de hace 8 días: "8 días sin respaldar"', (
+    tester,
+  ) async {
     await pumpList(tester, {'backup_last_at': daysAgo(8)});
-    expect(
-      find.text('Hace 8 días que no respaldas tus hábitos'),
-      findsOneWidget,
-    );
+    expect(find.text('8 días sin respaldar'), findsOneWidget);
     await unmount(tester);
   });
 }

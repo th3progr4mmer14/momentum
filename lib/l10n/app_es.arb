@@ -400,8 +400,8 @@
   },
   "backupSaved": "Respaldo guardado",
   "backupExportFailed": "No se pudo crear el respaldo",
-  "backupReminderNever": "Aún no has respaldado tus hábitos",
-  "backupReminderDays": "Hace {count} días que no respaldas tus hábitos",
+  "backupReminderNever": "Aún sin respaldo",
+  "backupReminderDays": "{count} días sin respaldar",
   "@backupReminderDays": {
     "placeholders": {
       "count": {

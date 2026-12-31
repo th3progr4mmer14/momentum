@@ -17,26 +17,57 @@ class PillSelector<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  /// Cuadrícula de N columnas del mismo ancho. null = ancho natural.
+  final int? columns;
+
   const PillSelector({
     super.key,
     required this.options,
     required this.selected,
     required this.onChanged,
+    this.columns,
   });
 
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      for (final o in options)
-        _Pill(
-          option: o,
-          selected: o.value == selected,
-          onTap: () => onChanged(o.value),
-        ),
-    ],
+  Widget _pill(PillOption<T> o) => _Pill(
+    option: o,
+    selected: o.value == selected,
+    fill: columns != null,
+    onTap: () => onChanged(o.value),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final columns = this.columns;
+    if (columns == null) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [for (final o in options) _pill(o)],
+      );
+    }
+    return Column(
+      children: [
+        for (var row = 0; row < options.length; row += columns) ...[
+          if (row > 0) const SizedBox(height: 8),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = row; i < row + columns; i++) ...[
+                  if (i > row) const SizedBox(width: 8),
+                  Expanded(
+                    child: i < options.length
+                        ? _pill(options[i])
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _Pill extends StatelessWidget {
@@ -44,10 +75,14 @@ class _Pill extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// Ocupa todo el ancho disponible, con el contenido centrado.
+  final bool fill;
+
   const _Pill({
     required this.option,
     required this.selected,
     required this.onTap,
+    required this.fill,
   });
 
   @override
@@ -73,9 +108,10 @@ class _Pill extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: fill ? 10 : 16),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (option.icon != null) ...[
                       Icon(option.icon, size: 20, color: fg),

@@ -41,6 +41,17 @@ double contrastRatio(Color a, Color b) {
   return la > lb ? (la + 0.05) / (lb + 0.05) : (lb + 0.05) / (la + 0.05);
 }
 
+/// Mezcla de [ink] sobre [background] con al menos 3:1 de contraste (mínimo
+/// WCAG para gráficos). Cuánta tinta lleva depende de la luminancia del fondo.
+Color visibleOn(Color background, Color ink) {
+  var c = background;
+  for (var t = 0.2; t <= 1; t += 0.05) {
+    c = Color.lerp(background, ink, t)!;
+    if (contrastRatio(c, background) >= 3) break;
+  }
+  return c;
+}
+
 /// [color] oscurecido o aclarado lo justo para leerse como texto (4.5:1)
 /// sobre [background].
 Color readableOn(Color color, Color background) {

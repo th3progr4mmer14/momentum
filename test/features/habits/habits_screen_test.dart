@@ -8,11 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:momentum/core/database/app_database.dart';
 import 'package:momentum/core/database/database_providers.dart';
 import 'package:momentum/core/providers/providers.dart';
+import 'package:momentum/core/theme/app_colors.dart';
 import 'package:momentum/features/habits/data/tables.dart';
+import 'package:momentum/features/habits/presentation/habit_style.dart';
 import 'package:momentum/features/habits/presentation/providers/habits_controller.dart';
 import 'package:momentum/features/habits/presentation/screens/habits_screen.dart';
 import 'package:momentum/l10n/app_localizations.dart';
 import 'package:momentum/shared/utils/day_key.dart';
+import 'package:momentum/shared/widgets/animated_check.dart';
 import 'package:momentum/shared/widgets/confetti_burst.dart';
 import 'package:momentum/shared/widgets/progress_ring.dart';
 
@@ -232,5 +235,61 @@ void main() {
     expect(find.text('Leer'), findsOneWidget);
     expect(prefs.getStringList('habits_collapsed_moments'), ['morning']);
     await unmount(tester);
+  });
+
+  testWidgets('contador cumplido: palomita, tap no suma, long-press ajusta', (
+    tester,
+  ) async {
+    final id = await tester.runAsync(
+      () => db.habitsDao.createHabit(
+        HabitsCompanion.insert(
+          name: 'Agua',
+          color: 0xFFFFC22E,
+          icon: 'water',
+          type: HabitType.count,
+          period: HabitPeriod.daily,
+          target: const Value(2),
+        ),
+      ),
+    );
+    await tester.runAsync(() => db.habitsDao.setValue(id!, dayKey(today), 1));
+    await pumpScreen(tester);
+    await settle(tester);
+
+    await tester.tap(find.text('+1'));
+    await settle(tester);
+    expect(find.text('+1'), findsNothing);
+    final button = find.byWidgetPredicate(
+      (w) => w is ProgressRing && w.size == 56,
+    );
+    expect(
+      tester
+          .widget<AnimatedCheck>(
+            find.descendant(of: button, matching: find.byType(AnimatedCheck)),
+          )
+          .checked,
+      isTrue,
+    );
+
+    // Ni suma ni abre el hábito (aquí no hay router: navegar tronaría).
+    await tester.tap(button);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Diario · 2/2'), findsOneWidget);
+
+    await tester.longPress(button);
+    await settle(tester);
+    expect(find.text('Progreso de hoy'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  test('los días sin cumplir se distinguen en los 12 colores', () {
+    for (final color in habitColors) {
+      expect(
+        contrastRatio(visibleOn(color, AppColors.ink), color),
+        greaterThanOrEqualTo(3),
+        reason: '$color',
+      );
+    }
   });
 }
