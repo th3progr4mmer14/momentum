@@ -73,6 +73,14 @@ void main() {
       .scale
       .value;
 
+  final name = find.text('Momentum');
+  double nameOpacity(WidgetTester t) => t
+      .widget<FadeTransition>(
+        find.ancestor(of: name, matching: find.byType(FadeTransition)).first,
+      )
+      .opacity
+      .value;
+
   /// Avanza en frames de 10 ms, como en un teléfono (cada frame tiene tope).
   Future<void> run(WidgetTester t, int ms) async {
     for (var i = 0; i < ms; i += 10) {
@@ -80,38 +88,59 @@ void main() {
     }
   }
 
-  testWidgets('primer frame como la splash; anillo, salto, fade en < 1.2 s', (
-    tester,
-  ) async {
+  test('dura 1.8 s y el nombre cabe en lo que tarda el anillo', () {
+    expect(
+      LaunchTimings.intro + LaunchTimings.fade,
+      const Duration(milliseconds: 1800),
+    );
+    expect(
+      LaunchTimings.nameDelay + LaunchTimings.name,
+      lessThanOrEqualTo(LaunchTimings.ring),
+    );
+    expect(LaunchTimings.reducedFade, lessThan(LaunchTimings.fade));
+  });
+
+  testWidgets('primer frame como la splash; anillo y nombre, pausa, salto y '
+      'fade', (tester) async {
     await pumpApp(tester);
     expect(tester.getSize(logo), const Size.square(204));
     expect(tester.getCenter(logo), const Offset(201, 437));
     expect((progress(tester), scale(tester), opacity(tester)), (0.75, 1, 1));
+    expect(nameOpacity(tester), 0, reason: 'la splash nativa no trae texto');
+    final nameStart = tester.getCenter(name).dy;
 
     await tester.pump();
-    await run(tester, 300);
-    expect(progress(tester), inExclusiveRange(0.9, 1)); // ease-out
-    expect(scale(tester), 1);
+    await run(tester, 450); // mitad del anillo
+    expect(progress(tester), closeTo(0.875, 0.005)); // ease-in-out
+    expect(nameOpacity(tester), inExclusiveRange(0, 1));
+    expect(tester.getCenter(name).dy, lessThan(nameStart));
     await tester.tapAt(const Offset(200, 200));
     expect(taps, 0, reason: 'aún tapa la app');
 
-    await run(tester, 300);
+    await run(tester, 450); // 900: anillo completo
     expect(progress(tester), closeTo(1, 1e-6));
-    await run(tester, 90);
+    expect(nameOpacity(tester), 1);
+    expect(tester.getCenter(name).dx, 201);
+    expect(tester.getTopLeft(name).dy, greaterThan(437 + 80 + 12));
+
+    await run(tester, 240); // 1140: sigue la pausa
+    expect((scale(tester), opacity(tester)), (1, 1));
+    await run(tester, 120); // 1260: punto alto del salto
     expect(scale(tester), closeTo(1.07, 0.005));
     expect(opacity(tester), 1);
 
-    await run(tester, 120);
+    await run(tester, 150); // 1410: empieza el fade
     await tester.pump();
-    await run(tester, 100);
+    await run(tester, 200);
     expect(scale(tester), 1);
     expect(opacity(tester), inExclusiveRange(0, 1));
     await tester.tapAt(const Offset(200, 200));
     expect(taps, 1, reason: 'en el fade ya se puede usar');
 
-    await run(tester, 160);
+    await run(tester, 210);
     await tester.pump();
     expect(logo, findsNothing);
+    expect(name, findsNothing);
   });
 
   testWidgets('un frame lento no se salta la animación', (tester) async {
@@ -129,7 +158,7 @@ void main() {
   ) async {
     await pumpApp(tester, ready: false);
     await tester.pump();
-    await run(tester, 800);
+    await run(tester, 1410);
     await tester.pump(const Duration(seconds: 5));
     expect((progress(tester), scale(tester), opacity(tester)), (1, 1, 1));
     expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -149,6 +178,7 @@ void main() {
     await tester.pump();
     await run(tester, 100);
     expect((progress(tester), scale(tester)), (0.75, 1));
+    expect(nameOpacity(tester), 0);
     expect(opacity(tester), inExclusiveRange(0, 1));
     await run(tester, 160);
     await tester.pump();
