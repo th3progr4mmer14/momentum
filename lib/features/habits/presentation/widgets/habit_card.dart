@@ -1,7 +1,14 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_x.dart';
+import '../../../../shared/widgets/animated_check.dart';
+import '../../../../shared/widgets/progress_ring.dart';
 import '../../data/tables.dart';
 import '../../domain/format_minutes.dart';
 import '../../domain/habit_progress.dart';
@@ -41,7 +48,81 @@ String habitProgressLabel(
   return weekly ? l.habitThisWeek(base) : base;
 }
 
-/// Card de un hábito. La usan la lista y la vista previa del formulario.
+/// Subtítulo de la card: "Diario · 3/8 vasos", "Semanal · 1/3 días".
+String habitCardSubtitle(
+  AppLocalizations l,
+  Habit habit,
+  HabitProgress progress,
+) {
+  final unit = habit.unit?.trim() ?? '';
+  final weekly = habit.period == HabitPeriod.weekly;
+  final value = progress.value;
+  final target = progress.target;
+  return l.habitCardSubtitle(
+    weekly ? l.habitPeriodWeekly : l.habitPeriodDaily,
+    switch (habit.type) {
+      HabitType.check when weekly => l.habitCompactDays(value, target),
+      HabitType.check => progress.isCompleted ? l.habitDone : l.habitPending,
+      HabitType.count =>
+        unit.isEmpty
+            ? l.habitCompactValue('$value', '$target')
+            : l.habitCompactUnit(value, target, unit),
+      HabitType.duration => l.habitCompactValue(
+        formatMinutes(value),
+        formatMinutes(target),
+      ),
+    },
+  );
+}
+
+/// Colores de una card según qué tan encendida está (0 = pendiente,
+/// 1 = cumplida). Cumplida es el color sólido con tinta encima.
+class _CardColors {
+  final Color base;
+  final Color charge;
+  final Color text;
+  final Color soft;
+  final Color accent;
+  final Color onAccent;
+  final Color track;
+
+  const _CardColors({
+    required this.base,
+    required this.charge,
+    required this.text,
+    required this.soft,
+    required this.accent,
+    required this.onAccent,
+    required this.track,
+  });
+
+  factory _CardColors.of(ColorScheme scheme, Color color, double lit) {
+    Color over(double alpha) => Color.alphaBlend(
+      color.withValues(alpha: alpha),
+      scheme.surfaceContainerLow,
+    );
+    Color mix(Color a, Color b) => Color.lerp(a, b, lit)!;
+    const ink = AppColors.ink;
+    return _CardColors(
+      base: mix(over(0.15), color),
+      charge: mix(over(0.36), color),
+      text: mix(scheme.onSurface, ink),
+      soft: mix(
+        scheme.onSurface.withValues(alpha: 0.8),
+        ink.withValues(alpha: 0.86),
+      ),
+      accent: mix(color, ink),
+      onAccent: mix(ink, color),
+      track: mix(
+        scheme.onSurface.withValues(alpha: 0.16),
+        ink.withValues(alpha: 0.18),
+      ),
+    );
+  }
+}
+
+/// Card de un hábito: ella misma es la barra de progreso. El color avanza de
+/// izquierda a derecha y, al cumplir la meta, se enciende completa.
 class HabitCard extends StatelessWidget {
   final Habit habit;
   final HabitProgress progress;
@@ -56,6 +137,9 @@ class HabitCard extends StatelessWidget {
   /// Racha actual; con 0 no se muestra.
   final int streak;
 
+  /// Avance 0–1 de los últimos días, del más viejo al más nuevo.
+  final List<double> recent;
+
   const HabitCard({
     super.key,
     required this.habit,
@@ -64,90 +148,131 @@ class HabitCard extends StatelessWidget {
     this.onAction,
     this.onActionLongPress,
     this.streak = 0,
+    this.recent = const [],
   });
 
   @override
   Widget build(BuildContext context) {
+    final duration = AppMotion.of(context, AppMotion.fill);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: progress.isCompleted ? 1 : 0),
+      duration: duration,
+      curve: AppMotion.curve,
+      builder: (context, lit, _) => _build(context, lit, duration),
+    );
+  }
+
+  Widget _build(BuildContext context, double lit, Duration duration) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final color = Color(habit.color);
-    final done = progress.isCompleted;
+    final c = _CardColors.of(
+      theme.colorScheme,
+      habitColorFor(habit.color),
+      lit,
+    );
+    final soft = theme.textTheme.bodySmall?.copyWith(
+      color: c.soft,
+      fontWeight: FontWeight.w500,
+    );
 
-    return Card(
-      color: done
-          ? Color.alphaBlend(
-              color.withValues(alpha: 0.12),
-              theme.cardTheme.color ?? theme.colorScheme.surfaceContainerLow,
-            )
-          : null,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: done
-            ? BorderSide(color: color.withValues(alpha: 0.6), width: 1.5)
-            : BorderSide.none,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Row(
-            children: [
-              _ProgressIcon(
-                icon: habitIconFor(habit.icon),
-                color: color,
-                fraction: progress.fraction,
-                completed: done,
-                completedLabel: l.habitCompleted,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            habit.name,
-                            style: theme.textTheme.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (habit.reminderEnabled) _ReminderBell(habit: habit),
-                        if (streak > 0) ...[
-                          const SizedBox(width: 8),
-                          HabitStreakBadge(
-                            streak: streak,
-                            period: habit.period,
-                          ),
-                        ],
-                      ],
+    return ClipRRect(
+      borderRadius: AppRadii.cardAll,
+      child: ColoredBox(
+        color: c.base,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: progress.fraction),
+                duration: duration,
+                curve: AppMotion.curve,
+                builder: (_, f, _) => FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: f,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.charge,
+                      borderRadius: AppRadii.cardAll,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      habitProgressLabel(l, habit, progress),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: done ? color : theme.colorScheme.outline,
-                        fontWeight: done ? FontWeight.w600 : null,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
-              _ActionButton(
-                habit: habit,
-                progress: progress,
-                color: color,
-                onPressed: onAction,
-                onLongPress: onActionLongPress,
+            ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                  child: Row(
+                    children: [
+                      _IconTile(
+                        icon: habitIconFor(habit.icon),
+                        completed: progress.isCompleted,
+                        colors: c,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    habit.name,
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(color: c.text),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (habit.reminderEnabled)
+                                  _ReminderBell(habit: habit, color: c.soft),
+                              ],
+                            ),
+                            Text(
+                              habitCardSubtitle(l, habit, progress),
+                              style: soft,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (recent.isNotEmpty || streak > 0) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  if (recent.isNotEmpty)
+                                    _RecentDays(days: recent, colors: c),
+                                  if (streak > 0) ...[
+                                    if (recent.isNotEmpty)
+                                      const SizedBox(width: 12),
+                                    HabitStreakBadge(
+                                      streak: streak,
+                                      period: habit.period,
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(color: c.text),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      _ActionButton(
+                        habit: habit,
+                        progress: progress,
+                        colors: c,
+                        onPressed: onAction,
+                        onLongPress: onActionLongPress,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -157,8 +282,9 @@ class HabitCard extends StatelessWidget {
 /// Campanita junto al nombre si el hábito tiene recordatorios.
 class _ReminderBell extends StatelessWidget {
   final Habit habit;
+  final Color color;
 
-  const _ReminderBell({required this.habit});
+  const _ReminderBell({required this.habit, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -171,94 +297,155 @@ class _ReminderBell extends StatelessWidget {
       padding: const EdgeInsets.only(left: 6),
       child: Tooltip(
         message: label,
+        excludeFromSemantics: true,
         child: Icon(
-          Icons.notifications_active_outlined,
+          Icons.notifications_rounded,
           size: 16,
           semanticLabel: label,
-          color: Theme.of(context).colorScheme.outline,
+          color: color,
         ),
       ),
     );
   }
 }
 
-/// Icono en un círculo de su color, rodeado por el anillo de progreso.
-class _ProgressIcon extends StatelessWidget {
+/// Icono del hábito; al cumplir se invierte y le sale una palomita.
+class _IconTile extends StatelessWidget {
   final IconData icon;
-  final Color color;
-  final double fraction;
   final bool completed;
-  final String completedLabel;
+  final _CardColors colors;
 
-  const _ProgressIcon({
+  const _IconTile({
     required this.icon,
-    required this.color,
-    required this.fraction,
     required this.completed,
-    required this.completedLabel,
+    required this.colors,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
-      dimension: 52,
+      dimension: 50,
       child: Stack(
-        alignment: Alignment.center,
+        clipBehavior: Clip.none,
         children: [
-          SizedBox.square(
-            dimension: 52,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(end: fraction),
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              builder: (_, value, _) => CircularProgressIndicator(
-                value: value,
-                strokeWidth: 4,
-                strokeCap: StrokeCap.round,
-                color: color,
-                backgroundColor: color.withValues(alpha: 0.18),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.accent,
+                borderRadius: AppRadii.tileAll,
               ),
+              child: Icon(icon, size: 30, color: colors.onAccent),
             ),
           ),
-          CircleAvatar(
-            radius: 19,
-            backgroundColor: completed ? color : color.withValues(alpha: 0.18),
-            child: Icon(
-              icon,
-              size: 22,
-              color: completed ? Colors.white : color,
-            ),
-          ),
-          if (completed)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Tooltip(
-                message: completedLabel,
-                child: CircleAvatar(
-                  radius: 9,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  child: Icon(Icons.check_circle, size: 18, color: color),
+          Positioned(
+            right: -5,
+            bottom: -5,
+            child: AnimatedScale(
+              scale: completed ? 1 : 0,
+              duration: AppMotion.of(context, AppMotion.medium),
+              curve: Curves.easeOutBack,
+              child: Semantics(
+                label: completed ? context.l10n.habitCompleted : null,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.base,
+                    shape: BoxShape.circle,
+                  ),
+                  child: AnimatedCheck(
+                    checked: completed,
+                    size: 19,
+                    strokeWidth: 3,
+                    color: colors.text,
+                  ),
                 ),
               ),
             ),
+          ),
         ],
       ),
     );
   }
 }
 
+/// Los últimos días: palomita si se cumplió, anillo parcial si no.
+class _RecentDays extends StatelessWidget {
+  final List<double> days;
+  final _CardColors colors;
+
+  static const double _size = 17;
+  static const double _gap = 5;
+
+  const _RecentDays({required this.days, required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final done = days.where((d) => d >= 1).length;
+    return Semantics(
+      label: context.l10n.habitRecentDays(done, days.length),
+      child: CustomPaint(
+        size: Size(days.length * (_size + _gap) - _gap, _size),
+        painter: _RecentPainter(days, colors),
+      ),
+    );
+  }
+}
+
+class _RecentPainter extends CustomPainter {
+  final List<double> days;
+  final _CardColors colors;
+
+  _RecentPainter(this.days, this.colors);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const d = _RecentDays._size;
+    for (final (i, f) in days.indexed) {
+      final box = Rect.fromLTWH(i * (d + _RecentDays._gap), 0, d, d);
+      if (f >= 1) {
+        canvas.drawOval(box, Paint()..color = colors.accent);
+        paintCheck(canvas, box.deflate(1.5), colors.onAccent, 2.2);
+        continue;
+      }
+      final ring = box.deflate(1.25);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..color = colors.track;
+      canvas.drawOval(ring, paint);
+      if (f > 0) {
+        canvas.drawArc(
+          ring,
+          -math.pi / 2,
+          math.pi * 2 * f,
+          false,
+          paint..color = colors.accent,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RecentPainter old) =>
+      !listEquals(old.days, days) ||
+      old.colors.accent != colors.accent ||
+      old.colors.track != colors.track;
+}
+
 class _ActionButton extends StatelessWidget {
   final Habit habit;
   final HabitProgress progress;
-  final Color color;
+  final _CardColors colors;
   final VoidCallback? onPressed;
   final VoidCallback? onLongPress;
 
   const _ActionButton({
     required this.habit,
     required this.progress,
-    required this.color,
+    required this.colors,
     this.onPressed,
     this.onLongPress,
   });
@@ -266,36 +453,84 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-
-    if (habit.type == HabitType.check) {
-      final checked = progress.doneToday;
-      return IconButton(
-        tooltip: checked ? l.habitMarkUndone : l.habitMarkDone,
-        iconSize: 32,
-        onPressed: onPressed,
-        icon: Icon(
-          checked ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: checked ? color : Theme.of(context).colorScheme.outline,
-        ),
-      );
-    }
-
-    final label = habit.type == HabitType.count
+    final isCheck = habit.type == HabitType.check;
+    final checked = isCheck && progress.doneToday;
+    final step = habit.type == HabitType.count
         ? '+1'
         : '+${formatMinutes(habitDurationStep)}';
-    return Tooltip(
-      message: habit.type == HabitType.count ? l.habitAddOne : label,
-      child: FilledButton.tonal(
-        onPressed: onPressed,
+    final label = switch (habit.type) {
+      HabitType.check => checked ? l.habitMarkUndone : l.habitMarkDone,
+      HabitType.count => l.habitAddOne,
+      HabitType.duration => step,
+    };
+
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      onLongPress: onLongPress,
+      child: InkResponse(
+        onTap: onPressed,
         onLongPress: onLongPress,
-        style: FilledButton.styleFrom(
-          backgroundColor: color.withValues(alpha: 0.18),
-          foregroundColor: color,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          minimumSize: const Size(56, 40),
+        radius: 34,
+        child: ProgressRing(
+          size: 56,
+          strokeWidth: 5,
+          fraction: progress.fraction,
+          color: colors.accent,
+          trackColor: colors.track,
+          child: AnimatedContainer(
+            duration: AppMotion.of(context, AppMotion.medium),
+            curve: AppMotion.curve,
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.accent.withValues(alpha: checked ? 1 : 0),
+              shape: BoxShape.circle,
+            ),
+            child: isCheck
+                ? Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (!checked)
+                        CustomPaint(
+                          size: const Size.square(26),
+                          painter: _GhostCheckPainter(colors.track),
+                        ),
+                      AnimatedCheck(
+                        checked: checked,
+                        size: 28,
+                        color: colors.onAccent,
+                      ),
+                    ],
+                  )
+                : FittedBox(
+                    child: Text(
+                      step,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: colors.text,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+          ),
         ),
-        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
     );
   }
+}
+
+class _GhostCheckPainter extends CustomPainter {
+  final Color color;
+
+  _GhostCheckPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintCheck(canvas, Offset.zero & size, color, 3.5);
+
+  @override
+  bool shouldRepaint(_GhostCheckPainter old) => old.color != color;
 }

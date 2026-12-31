@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Flutter Starter",
+  "appName": "Momentum",
   "welcomeBack": "Welcome",
   "signInSubtitle": "Sign in to continue",
   "email": "Email",
@@ -420,5 +420,121 @@
   "reminderPermissionMessage": "To get reminders, allow notifications for Momentum in Settings.",
   "reminderOpenSettings": "Open Settings",
   "settingsHabitReminders": "Habit reminders",
-  "settingsHabitRemindersDesc": "Turn off to pause all reminders without losing their times"
+  "settingsHabitRemindersDesc": "Turn off to pause all reminders without losing their times",
+  "navStats": "Stats",
+  "navChallenges": "Challenges",
+  "comingSoon": "Coming soon",
+  "statsSoonHint": "Trends and comparisons between your habits will live here. Your year in review is ready now.",
+  "challengesSoonHint": "You'll be able to set goals over several days and see how close you are.",
+  "habitsToday": "Today",
+  "habitsYesterday": "Yesterday",
+  "habitsBackToToday": "Back to today",
+  "habitsDayProgress": "{done} of {total} completed",
+  "@habitsDayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsDayPerfect": "Day complete, nice work",
+  "habitsDaySemantics": "{day}: {done} of {total} habits completed",
+  "@habitsDaySemantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "globalStreakTooltip": "{count, plural, =0{Complete all your daily habits to start a streak} =1{1 day with all your daily habits done} other{{count} days in a row with all your daily habits done}}",
+  "@globalStreakTooltip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMoment": "Time of day",
+  "habitMomentMorning": "Morning",
+  "habitMomentAfternoon": "Afternoon",
+  "habitMomentEvening": "Evening",
+  "habitMomentAnyTime": "Any time",
+  "habitRecentDays": "Done {done} of the last {total} days",
+  "@habitRecentDays": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "habitCardSubtitle": "{frequency} · {progress}",
+  "@habitCardSubtitle": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      },
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "habitCompactValue": "{value}/{target}",
+  "@habitCompactValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "habitCompactUnit": "{value}/{target} {unit}",
+  "@habitCompactUnit": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitCompactDays": "{value}/{target, plural, =1{1 day} other{{target} days}}",
+  "@habitCompactDays": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "habitAdjustTitleDay": "Progress for {date}",
+  "@habitAdjustTitleDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLook": "Icon and color",
+  "habitGoalSection": "Type and goal",
+  "settingsPreferences": "Preferences"
 }

@@ -10,7 +10,7 @@ class AppSettings {
   final int refreshSeconds;
 
   const AppSettings({
-    this.themeMode = ThemeMode.system,
+    this.themeMode = ThemeMode.dark,
     this.languageCode,
     this.notificationsEnabled = true,
     this.soundEnabled = true,

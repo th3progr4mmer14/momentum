@@ -29,6 +29,7 @@ class HabitStreakBadge extends StatelessWidget {
     final label = l.habitStreakTooltip(habitStreakText(l, period, streak));
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Semantics(
         label: label,
         excludeSemantics: true,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/l10n_x.dart';
+import '../../../../shared/widgets/icon_badge.dart';
+import '../../../habits/presentation/habit_style.dart';
 import '../backup_actions.dart';
 import '../providers/backup_providers.dart';
 
@@ -20,13 +22,8 @@ class BackupSettingsSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-          child: Text(
-            l.settingsData,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
+          padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+          child: Text(l.settingsData, style: theme.textTheme.titleMedium),
         ),
         Card(
           child: Column(
@@ -34,15 +31,21 @@ class BackupSettingsSection extends ConsumerWidget {
               // Builder: el origen de la hoja de Compartir es esta fila.
               Builder(
                 builder: (tileContext) => ListTile(
-                  leading: const Icon(Icons.ios_share),
+                  leading: IconBadge(
+                    icon: Icons.ios_share_rounded,
+                    color: habitColors[8],
+                  ),
                   title: Text(l.backupExport),
                   subtitle: Text(l.backupLastBackup(when)),
                   onTap: () => exportBackup(tileContext, ref),
                 ),
               ),
-              const Divider(height: 1, indent: 16, endIndent: 16),
+              const Divider(height: 1, indent: 72),
               ListTile(
-                leading: const Icon(Icons.restore_page_outlined),
+                leading: IconBadge(
+                  icon: Icons.settings_backup_restore_rounded,
+                  color: habitColors[9],
+                ),
                 title: Text(l.backupImport),
                 subtitle: Text(l.backupImportHint),
                 onTap: () => importBackup(context, ref),

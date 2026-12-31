@@ -42,6 +42,7 @@ Habit habit({
   reminderEnabled: enabled,
   reminderTimes: encodeReminderTimes(times.map(ReminderTime.tryParse).nonNulls),
   reminderMessage: message,
+  timeOfDay: HabitMoment.anyTime,
 );
 
 List<PlannedReminder> plan(

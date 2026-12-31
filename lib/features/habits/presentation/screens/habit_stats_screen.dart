@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/icon_badge.dart';
+import '../../../../shared/widgets/section_card.dart';
 import '../habit_style.dart';
 import '../providers/habit_stats_providers.dart';
 import '../providers/habits_controller.dart';
@@ -101,11 +104,11 @@ class _YearSelector extends StatelessWidget {
             onPressed: canGoBack ? () => onChanged(year - 1) : null,
           ),
           SizedBox(
-            width: 72,
+            width: 88,
             child: Text(
               '$year',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
           ),
           IconButton(
@@ -130,63 +133,54 @@ class _HabitYearBlock extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final habit = summary.habit;
-    final color = Color(habit.color);
+    final color = habitColorFor(habit.color);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SectionCard(
+      children: [
+        Row(
           children: [
-            Row(
+            IconBadge(icon: habitIconFor(habit.icon), color: color),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                habit.name,
+                style: theme.textTheme.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: color.withValues(alpha: 0.18),
-                  child: Icon(habitIconFor(habit.icon), size: 18, color: color),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    habit.name,
-                    style: theme.textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                Text(
+                  formatCompletion(summary.completion),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: readableOn(
+                      color,
+                      theme.colorScheme.surfaceContainerLow,
+                    ),
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      formatCompletion(summary.completion),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      l.habitYearCompletion(summary.year),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.outline,
-                      ),
-                    ),
-                  ],
+                Text(
+                  l.habitYearCompletion(summary.year),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            HabitHeatmap(
-              year: summary.year,
-              today: today,
-              levels: summary.levels,
-              color: color,
-            ),
           ],
         ),
-      ),
+        const SizedBox(height: 16),
+        HabitHeatmap(
+          year: summary.year,
+          today: today,
+          levels: summary.levels,
+          color: color,
+        ),
+      ],
     );
   }
 }

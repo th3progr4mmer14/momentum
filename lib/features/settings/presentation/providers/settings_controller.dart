@@ -23,7 +23,8 @@ class SettingsController extends Notifier<AppSettings> {
     return AppSettings(
       themeMode: ThemeMode.values.firstWhere(
         (m) => m.name == themeName,
-        orElse: () => ThemeMode.system,
+        // La app está pensada primero en oscuro.
+        orElse: () => ThemeMode.dark,
       ),
       languageCode: p.getString(_kLang),
       notificationsEnabled: p.getBool(_kNotif) ?? true,

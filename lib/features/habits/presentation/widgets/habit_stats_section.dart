@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/l10n_x.dart';
+import '../../../../shared/widgets/section_card.dart';
+import '../habit_style.dart';
 import '../providers/habit_stats_providers.dart';
 import '../providers/habits_controller.dart';
 import 'habit_heatmap.dart';
@@ -24,57 +27,47 @@ class HabitStatsSection extends ConsumerWidget {
 
     final l = context.l10n;
     final habit = summary.habit;
-    final color = Color(habit.color);
+    final color = habitColorFor(habit.color);
+    final scheme = Theme.of(context).colorScheme;
     final current = summary.streaks.current;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SectionCard(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _Stat(
-                    label: l.habitCurrentStreak,
-                    value: current > 0
-                        ? '🔥 ${habitStreakText(l, habit.period, current)}'
-                        : habitStreakText(l, habit.period, 0),
-                  ),
-                ),
-                Expanded(
-                  child: _Stat(
-                    label: l.habitBestStreak,
-                    value: habitStreakText(
-                      l,
-                      habit.period,
-                      summary.streaks.best,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: _Stat(
-                    label: l.habitYearCompletion(summary.year),
-                    value: formatCompletion(summary.completion),
-                    valueColor: color,
-                  ),
-                ),
-              ],
+            Expanded(
+              child: _Stat(
+                label: l.habitCurrentStreak,
+                value: current > 0
+                    ? '🔥 ${habitStreakText(l, habit.period, current)}'
+                    : habitStreakText(l, habit.period, 0),
+              ),
             ),
-            const SizedBox(height: 14),
-            HabitHeatmap(
-              year: summary.year,
-              today: ref.watch(todayProvider),
-              levels: summary.levels,
-              color: color,
-              showLegend: true,
+            Expanded(
+              child: _Stat(
+                label: l.habitBestStreak,
+                value: habitStreakText(l, habit.period, summary.streaks.best),
+              ),
+            ),
+            Expanded(
+              child: _Stat(
+                label: l.habitYearCompletion(summary.year),
+                value: formatCompletion(summary.completion),
+                valueColor: readableOn(color, scheme.surfaceContainerLow),
+              ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 18),
+        HabitHeatmap(
+          year: summary.year,
+          today: ref.watch(todayProvider),
+          levels: summary.levels,
+          color: color,
+          showLegend: true,
+        ),
+      ],
     );
   }
 }
@@ -90,21 +83,20 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           value,
-          textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             color: valueColor,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.outline,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],

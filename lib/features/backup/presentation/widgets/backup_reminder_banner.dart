@@ -18,29 +18,22 @@ class BackupReminderBanner extends ConsumerWidget {
     final days = ref.watch(daysSinceBackupProvider);
 
     return Card(
-      elevation: 0,
-      color: scheme.secondaryContainer.withValues(alpha: 0.6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      margin: const EdgeInsets.only(top: 4, bottom: 4),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        padding: const EdgeInsets.fromLTRB(14, 14, 10, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.cloud_upload_outlined,
-                  color: scheme.onSecondaryContainer,
-                ),
+                Icon(Icons.save_alt_rounded, color: scheme.tertiary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     days == null
                         ? l.backupReminderNever
                         : l.backupReminderDays(days),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSecondaryContainer,
-                    ),
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
               ],
@@ -52,7 +45,10 @@ class BackupReminderBanner extends ConsumerWidget {
                   onPressed: () => ref
                       .read(backupStatusProvider.notifier)
                       .dismissReminderFor(ref.read(todayProvider)),
-                  child: Text(l.backupReminderDismiss),
+                  child: Text(
+                    l.backupReminderDismiss,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
                 ),
                 // Builder: el origen de la hoja de Compartir es este botón.
                 Builder(

@@ -9,7 +9,7 @@ import '../../domain/habit_stats.dart';
 /// Opacidad del color del hábito por nivel (0 no se usa: es gris).
 const List<double> _levelAlpha = [0, 0.3, 0.5, 0.75, 1];
 
-const double _cell = 12;
+const double _cell = 13;
 const double _gap = 3;
 const double _step = _cell + _gap;
 const double _monthLabelHeight = 16;
@@ -90,8 +90,8 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toString();
     final labelStyle = theme.textTheme.labelSmall!.copyWith(
-      color: theme.colorScheme.outline,
-      fontSize: 10,
+      color: theme.colorScheme.onSurfaceVariant,
+      fontSize: 11,
     );
     final empty = theme.colorScheme.onSurface.withValues(alpha: 0.08);
     final future = theme.colorScheme.onSurface.withValues(alpha: 0.035);
@@ -170,7 +170,7 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
                     color: level == 0
                         ? empty
                         : widget.color.withValues(alpha: _levelAlpha[level]),
-                    borderRadius: BorderRadius.circular(2.5),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
               const SizedBox(width: 4),
@@ -225,7 +225,7 @@ class _HeatmapPainter extends CustomPainter {
     _paintMonthLabels(canvas);
 
     final paint = Paint()..style = PaintingStyle.fill;
-    const radius = Radius.circular(2.5);
+    const radius = Radius.circular(4);
     final levelColors = [
       for (final a in _levelAlpha) color.withValues(alpha: a),
     ];

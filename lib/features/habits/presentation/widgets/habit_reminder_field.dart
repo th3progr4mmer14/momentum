@@ -99,13 +99,13 @@ class HabitReminderField extends ConsumerWidget {
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          secondary: const Icon(Icons.notifications_outlined),
           title: Text(l.habitReminder),
           subtitle: Text(l.habitReminderDesc),
           value: enabled,
           onChanged: (on) => _toggle(context, ref, on),
         ),
         if (enabled) ...[
+          const SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -129,7 +129,7 @@ class HabitReminderField extends ConsumerWidget {
                 Text(
                   l.habitReminderMax(maxReminderTimes),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.outline,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
             ],
@@ -139,7 +139,6 @@ class HabitReminderField extends ConsumerWidget {
             controller: messageController,
             label: l.habitReminderMessage,
             hint: l.habitReminderMessageHint,
-            icon: Icons.chat_bubble_outline,
             maxLength: maxReminderMessageLength,
           ),
         ],

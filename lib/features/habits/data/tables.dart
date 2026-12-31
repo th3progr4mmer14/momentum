@@ -10,6 +10,10 @@ enum HabitType {
 /// Cada cuánto se evalúa la meta.
 enum HabitPeriod { daily, weekly }
 
+/// Momento del día en que se hace el hábito (agrupa la lista). El orden de
+/// los valores es el orden de las secciones.
+enum HabitMoment { morning, afternoon, evening, anyTime }
+
 /// Los hábitos que creas (agua, leer, correr...).
 class Habits extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -37,6 +41,10 @@ class Habits extends Table {
   /// Máx. 80 caracteres, que valida el formulario (contando un emoji como
   /// uno; withLength contaría unidades UTF-16 y rechazaría textos válidos).
   TextColumn get reminderMessage => text().nullable()();
+
+  // ---- v4: momento del día ----
+  TextColumn get timeOfDay =>
+      textEnum<HabitMoment>().withDefault(const Constant('anyTime'))();
 }
 
 /// Progreso: UNA fila por hábito por día, y se le va sumando.

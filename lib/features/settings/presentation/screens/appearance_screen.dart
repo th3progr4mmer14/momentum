@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/content_width.dart';
+import '../../../../shared/widgets/pill_selector.dart';
+import '../../../../shared/widgets/section_card.dart';
 import '../providers/settings_controller.dart';
 
 class AppearanceScreen extends ConsumerWidget {
@@ -11,7 +13,6 @@ class AppearanceScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
     final settings = ref.watch(settingsControllerProvider);
     final ctrl = ref.read(settingsControllerProvider.notifier);
 
@@ -21,43 +22,46 @@ class AppearanceScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(l.theme, style: textTheme.titleMedium),
-            const SizedBox(height: 8),
-            SegmentedButton<ThemeMode>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  icon: const Icon(Icons.brightness_auto),
-                  label: Text(l.systemDefault),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  icon: const Icon(Icons.light_mode),
-                  label: Text(l.themeLight),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  icon: const Icon(Icons.dark_mode),
-                  label: Text(l.themeDark),
+            SectionCard(
+              title: l.theme,
+              children: [
+                PillSelector<ThemeMode>(
+                  options: [
+                    PillOption(
+                      ThemeMode.dark,
+                      l.themeDark,
+                      Icons.dark_mode_rounded,
+                    ),
+                    PillOption(
+                      ThemeMode.light,
+                      l.themeLight,
+                      Icons.light_mode_rounded,
+                    ),
+                    PillOption(
+                      ThemeMode.system,
+                      l.systemDefault,
+                      Icons.brightness_auto_rounded,
+                    ),
+                  ],
+                  selected: settings.themeMode,
+                  onChanged: ctrl.setThemeMode,
                 ),
               ],
-              selected: {settings.themeMode},
-              onSelectionChanged: (v) => ctrl.setThemeMode(v.first),
             ),
-            const SizedBox(height: 32),
-            Text(l.language, style: textTheme.titleMedium),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: 'system', label: Text(l.systemDefault)),
-                const ButtonSegment(value: 'es', label: Text('Español')),
-                const ButtonSegment(value: 'en', label: Text('English')),
+            const SizedBox(height: 12),
+            SectionCard(
+              title: l.language,
+              children: [
+                PillSelector<String>(
+                  options: [
+                    PillOption('system', l.systemDefault),
+                    const PillOption('es', 'Español'),
+                    const PillOption('en', 'English'),
+                  ],
+                  selected: settings.languageCode ?? 'system',
+                  onChanged: (v) => ctrl.setLanguage(v == 'system' ? null : v),
+                ),
               ],
-              selected: {settings.languageCode ?? 'system'},
-              onSelectionChanged: (v) =>
-                  ctrl.setLanguage(v.first == 'system' ? null : v.first),
             ),
           ],
         ),

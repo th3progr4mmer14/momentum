@@ -26,6 +26,7 @@ Habit habit(
   createdAt: DateTime(2026),
   reminderEnabled: false,
   reminderTimes: '[]',
+  timeOfDay: HabitMoment.anyTime,
 );
 
 String label(AppLocalizations l, Habit h, {int today = 0, int week = 0}) =>

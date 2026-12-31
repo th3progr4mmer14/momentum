@@ -4,17 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/utils/validators.dart';
+import '../../../../shared/widgets/animated_check.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/content_width.dart';
+import '../../../../shared/widgets/pill_selector.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/section_card.dart';
 import '../../data/tables.dart';
 import '../../domain/habit_progress.dart';
 import '../../domain/reminder_times.dart';
 import '../habit_style.dart';
-import '../providers/habit_stats_providers.dart';
 import '../providers/habits_controller.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/habit_reminder_field.dart';
@@ -45,6 +49,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
   late int _color;
   late HabitType _type;
   late HabitPeriod _period;
+  late HabitMoment _moment;
   late bool _reminderEnabled;
   late List<ReminderTime> _reminderTimes;
   late final TextEditingController _reminderMessage;
@@ -77,9 +82,13 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       text: isDuration ? '${e!.target % 60}' : '',
     );
     _icon = habitIcons.containsKey(e?.icon) ? e!.icon : defaultHabitIcon;
-    _color = e?.color ?? habitColors.first.toARGB32();
+    // Un color de la paleta anterior se muestra (y se guarda) ya traducido.
+    _color = e == null
+        ? habitColors.first.toARGB32()
+        : habitColorFor(e.color).toARGB32();
     _type = e?.type ?? HabitType.check;
     _period = e?.period ?? HabitPeriod.daily;
+    _moment = e?.timeOfDay ?? HabitMoment.anyTime;
     _reminderTimes = e == null ? [] : decodeReminderTimes(e.reminderTimes);
     _reminderEnabled =
         (e?.reminderEnabled ?? false) && _reminderTimes.isNotEmpty;
@@ -181,6 +190,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       reminderEnabled: _reminderOn,
       reminderTimes: encodeReminderTimes(_reminderTimes),
       reminderMessage: normalizeReminderMessage(_reminderMessage.text),
+      timeOfDay: _moment,
     );
   }
 
@@ -208,6 +218,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
         reminderEnabled: _reminderOn,
         reminderTimes: _reminderTimes,
         reminderMessage: _reminderMessage.text,
+        timeOfDay: _moment,
       );
     } else {
       await ctrl.update(
@@ -224,6 +235,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
           reminderMessage: Value(
             normalizeReminderMessage(_reminderMessage.text),
           ),
+          timeOfDay: _moment,
         ),
       );
     }
@@ -265,7 +277,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       case HabitType.check:
         if (!_isWeeklyCheck) return const [];
         return [
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           AppTextField(
             controller: _target,
             label: l.habitDaysPerWeek,
@@ -276,7 +288,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
         ];
       case HabitType.count:
         return [
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -298,7 +310,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
         ];
       case HabitType.duration:
         return [
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Text(l.habitDurationTarget, style: sectionStyle),
           const SizedBox(height: 8),
           Row(
@@ -332,19 +344,17 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final sectionStyle = theme.textTheme.titleSmall;
+    final labelStyle = theme.textTheme.labelLarge?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
-    // Progreso real (si estás editando) para la vista previa.
+    // Progreso real (si estás editando) para el resumen de arriba.
     final draft = _draft(l.habitPreviewName);
-    final preview = progressFor(
+    final progress = progressFor(
       draft,
       ref.watch(todayValuesProvider).value ?? const {},
       ref.watch(weekValuesProvider).value ?? const {},
     );
-    final id = _existing?.id;
-    final streak = id == null
-        ? 0
-        : ref.watch(habitStreaksProvider.select((m) => m[id]?.current ?? 0));
 
     return Scaffold(
       appBar: AppBar(
@@ -353,125 +363,198 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
           if (_existing != null)
             IconButton(
               tooltip: l.delete,
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(Icons.delete_outline_rounded),
               onPressed: _delete,
             ),
+          const SizedBox(width: 8),
         ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: ContentWidth(
+          heightFactor: 1,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: PrimaryButton(
+              label: l.save,
+              isLoading: _saving,
+              onPressed: _submit,
+            ),
+          ),
+        ),
       ),
       body: ContentWidth(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                _Hero(
+                  icon: habitIconFor(_icon),
+                  color: Color(_color),
+                  name: draft.name,
+                  subtitle: habitCardSubtitle(l, draft, progress),
+                ),
+                const SizedBox(height: 24),
                 if (_existing != null) ...[
                   HabitStatsSection(habitId: _existing!.id),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
                 ],
-                Text(l.habitPreview, style: sectionStyle),
-                const SizedBox(height: 8),
-                // Solo visual: los botones no hacen nada aquí.
-                IgnorePointer(
-                  child: HabitCard(
-                    habit: draft,
-                    progress: preview,
-                    streak: streak,
-                    onAction: () {},
-                    onActionLongPress: () {},
-                  ),
-                ),
-                const SizedBox(height: 24),
-                AppTextField(
-                  controller: _name,
-                  label: l.habitName,
-                  icon: Icons.label_outline,
-                  maxLength: _nameMax,
-                  validator: _validateName,
-                ),
-                const SizedBox(height: 16),
-                Text(l.habitIcon, style: sectionStyle),
-                const SizedBox(height: 8),
-                _IconPicker(
-                  selected: _icon,
-                  color: Color(_color),
-                  onChanged: (key) => setState(() => _icon = key),
-                ),
-                const SizedBox(height: 16),
-                Text(l.habitColor, style: sectionStyle),
-                const SizedBox(height: 8),
-                _ColorPicker(
-                  selected: _color,
-                  onChanged: (c) => setState(() => _color = c),
-                ),
-                const SizedBox(height: 24),
-                Text(l.habitType, style: sectionStyle),
-                const SizedBox(height: 8),
-                SegmentedButton<HabitType>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: HabitType.check,
-                      icon: const Icon(Icons.check),
-                      label: Text(l.habitTypeCheck),
+                SectionCard(
+                  children: [
+                    AppTextField(
+                      controller: _name,
+                      label: l.habitName,
+                      maxLength: _nameMax,
+                      validator: _validateName,
                     ),
-                    ButtonSegment(
-                      value: HabitType.count,
-                      icon: const Icon(Icons.exposure_plus_1),
-                      label: Text(l.habitTypeCount),
-                    ),
-                    ButtonSegment(
-                      value: HabitType.duration,
-                      icon: const Icon(Icons.timer_outlined),
-                      label: Text(l.habitTypeDuration),
+                    const SizedBox(height: 12),
+                    Text(l.habitMoment, style: labelStyle),
+                    const SizedBox(height: 10),
+                    PillSelector<HabitMoment>(
+                      options: [
+                        for (final m in HabitMoment.values)
+                          PillOption(m, momentLabel(l, m), momentIcon(m)),
+                      ],
+                      selected: _moment,
+                      onChanged: (m) => setState(() => _moment = m),
                     ),
                   ],
-                  selected: {_type},
-                  onSelectionChanged: (s) => setState(() => _type = s.first),
                 ),
-                const SizedBox(height: 24),
-                Text(l.habitPeriod, style: sectionStyle),
-                const SizedBox(height: 8),
-                SegmentedButton<HabitPeriod>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: HabitPeriod.daily,
-                      icon: const Icon(Icons.today_outlined),
-                      label: Text(l.habitPeriodDaily),
+                const SizedBox(height: 12),
+                SectionCard(
+                  title: l.habitLook,
+                  children: [
+                    _ColorPicker(
+                      selected: _color,
+                      onChanged: (c) => setState(() => _color = c),
                     ),
-                    ButtonSegment(
-                      value: HabitPeriod.weekly,
-                      icon: const Icon(Icons.date_range_outlined),
-                      label: Text(l.habitPeriodWeekly),
+                    const SizedBox(height: 18),
+                    _IconPicker(
+                      selected: _icon,
+                      color: Color(_color),
+                      onChanged: (key) => setState(() => _icon = key),
                     ),
                   ],
-                  selected: {_period},
-                  onSelectionChanged: (s) => setState(() => _period = s.first),
                 ),
-                ..._goalFields(l, sectionStyle),
-                const SizedBox(height: 24),
-                HabitReminderField(
-                  enabled: _reminderEnabled,
-                  times: _reminderTimes,
-                  messageController: _reminderMessage,
-                  onChanged: (enabled, times) => setState(() {
-                    _reminderEnabled = enabled;
-                    _reminderTimes = times;
-                  }),
+                const SizedBox(height: 12),
+                SectionCard(
+                  title: l.habitGoalSection,
+                  children: [
+                    PillSelector<HabitType>(
+                      options: [
+                        PillOption(
+                          HabitType.check,
+                          l.habitTypeCheck,
+                          Icons.check_rounded,
+                        ),
+                        PillOption(
+                          HabitType.count,
+                          l.habitTypeCount,
+                          Icons.exposure_plus_1_rounded,
+                        ),
+                        PillOption(
+                          HabitType.duration,
+                          l.habitTypeDuration,
+                          Icons.timer_outlined,
+                        ),
+                      ],
+                      selected: _type,
+                      onChanged: (t) => setState(() => _type = t),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(l.habitPeriod, style: labelStyle),
+                    const SizedBox(height: 10),
+                    PillSelector<HabitPeriod>(
+                      options: [
+                        PillOption(
+                          HabitPeriod.daily,
+                          l.habitPeriodDaily,
+                          Icons.today_rounded,
+                        ),
+                        PillOption(
+                          HabitPeriod.weekly,
+                          l.habitPeriodWeekly,
+                          Icons.date_range_rounded,
+                        ),
+                      ],
+                      selected: _period,
+                      onChanged: (p) => setState(() => _period = p),
+                    ),
+                    ..._goalFields(l, labelStyle),
+                  ],
                 ),
-                const SizedBox(height: 32),
-                PrimaryButton(
-                  label: l.save,
-                  isLoading: _saving,
-                  onPressed: _submit,
+                const SizedBox(height: 12),
+                SectionCard(
+                  children: [
+                    HabitReminderField(
+                      enabled: _reminderEnabled,
+                      times: _reminderTimes,
+                      messageController: _reminderMessage,
+                      onChanged: (enabled, times) => setState(() {
+                        _reminderEnabled = enabled;
+                        _reminderTimes = times;
+                      }),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Icono grande con su color y cómo se va leyendo el hábito.
+class _Hero extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String name;
+  final String subtitle;
+
+  const _Hero({
+    required this.icon,
+    required this.color,
+    required this.name,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        AnimatedContainer(
+          duration: AppMotion.of(context, AppMotion.medium),
+          curve: AppMotion.curve,
+          width: 104,
+          height: 104,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(34),
+          ),
+          child: Icon(icon, size: 56, color: AppColors.ink),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          name,
+          style: theme.textTheme.headlineSmall,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtitle,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }
@@ -494,10 +577,11 @@ class _IconPicker extends StatelessWidget {
 
     return GridView.builder(
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: entries.length,
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 56,
+        maxCrossAxisExtent: 64,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
       ),
@@ -508,16 +592,21 @@ class _IconPicker extends StatelessWidget {
           selected: isSelected,
           button: true,
           label: e.key,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => onChanged(e.key),
-            child: CircleAvatar(
-              backgroundColor: isSelected
-                  ? color
-                  : scheme.surfaceContainerHighest,
-              child: Icon(
-                e.value,
-                color: isSelected ? Colors.white : scheme.onSurfaceVariant,
+          child: AnimatedContainer(
+            duration: AppMotion.of(context, AppMotion.fast),
+            decoration: BoxDecoration(
+              color: isSelected ? color : scheme.surfaceContainerHigh,
+              borderRadius: AppRadii.tileAll,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: AppRadii.tileAll,
+                onTap: () => onChanged(e.key),
+                child: Icon(
+                  e.value,
+                  color: isSelected ? AppColors.ink : scheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),
@@ -527,6 +616,7 @@ class _IconPicker extends StatelessWidget {
   }
 }
 
+/// Los 12 colores a la vista, en dos filas de 6.
 class _ColorPicker extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onChanged;
@@ -534,37 +624,43 @@ class _ColorPicker extends StatelessWidget {
   const _ColorPicker({required this.selected, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final c in habitColors)
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => onChanged(c.toARGB32()),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: c,
-                    shape: BoxShape.circle,
-                    border: c.toARGB32() == selected
-                        ? Border.all(color: scheme.onSurface, width: 3)
-                        : null,
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final row in [habitColors.sublist(0, 6), habitColors.sublist(6)])
+        Row(
+          children: [
+            for (final c in row)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: c.toARGB32() == selected,
+                  child: InkResponse(
+                    onTap: () => onChanged(c.toARGB32()),
+                    radius: 28,
+                    child: SizedBox(
+                      height: 52,
+                      child: Center(
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: c,
+                            shape: BoxShape.circle,
+                          ),
+                          child: AnimatedCheck(
+                            checked: c.toARGB32() == selected,
+                            size: 28,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  child: c.toARGB32() == selected
-                      ? const Icon(Icons.check, color: Colors.white)
-                      : null,
                 ),
               ),
-            ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+    ],
+  );
 }

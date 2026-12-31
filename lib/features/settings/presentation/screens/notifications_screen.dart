@@ -27,24 +27,35 @@ class NotificationsScreen extends ConsumerWidget {
             // Pausa global: no borra las horas de cada hábito, solo deja de
             // programarlas mientras esté apagado.
             if (AppModules.habits)
-              SwitchListTile(
-                secondary: const Icon(Icons.notifications_active_outlined),
-                title: Text(l.settingsHabitReminders),
-                subtitle: Text(l.settingsHabitRemindersDesc),
-                value: !ref.watch(remindersPausedProvider),
-                onChanged: (on) =>
-                    ref.read(remindersPausedProvider.notifier).setPaused(!on),
+              Card(
+                child: SwitchListTile(
+                  title: Text(l.settingsHabitReminders),
+                  subtitle: Text(l.settingsHabitRemindersDesc),
+                  value: !ref.watch(remindersPausedProvider),
+                  onChanged: (on) =>
+                      ref.read(remindersPausedProvider.notifier).setPaused(!on),
+                ),
               ),
-            SwitchListTile(
-              title: Text(l.pushNotifications),
-              subtitle: Text(l.pushNotificationsDesc),
-              value: settings.notificationsEnabled,
-              onChanged: ctrl.setNotifications,
-            ),
-            SwitchListTile(
-              title: Text(l.alertSound),
-              value: settings.soundEnabled,
-              onChanged: settings.notificationsEnabled ? ctrl.setSound : null,
+            const SizedBox(height: 12),
+            Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: Text(l.pushNotifications),
+                    subtitle: Text(l.pushNotificationsDesc),
+                    value: settings.notificationsEnabled,
+                    onChanged: ctrl.setNotifications,
+                  ),
+                  const Divider(height: 1, indent: 16),
+                  SwitchListTile(
+                    title: Text(l.alertSound),
+                    value: settings.soundEnabled,
+                    onChanged: settings.notificationsEnabled
+                        ? ctrl.setSound
+                        : null,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
+import '../data/tables.dart';
+
 /// Iconos disponibles para un hábito. En la BD se guarda la key.
 /// Todos son IconData const (nada de codePoint dinámico) para que el
 /// tree-shaking de la fuente de iconos siga funcionando.
@@ -60,19 +63,53 @@ String habitEmojiFor(String key) =>
 IconData habitIconFor(String key) =>
     habitIcons[key] ?? habitIcons[defaultHabitIcon]!;
 
-/// Paleta de 12 colores de tono medio: se leen bien sobre fondo claro y
-/// oscuro, tanto sólidos (anillo de progreso) como con alpha (fondo del icono).
+/// Paleta de 12 colores vivos. Todos aguantan texto en tinta encima (la card
+/// cumplida es del color sólido).
 const List<Color> habitColors = [
-  Color(0xFF5B8DEF), // azul
-  Color(0xFF7E7CE8), // índigo
-  Color(0xFFB57EDC), // morado
-  Color(0xFFEC6F9E), // rosa
-  Color(0xFFEF6C57), // coral
-  Color(0xFFFF9F43), // naranja
-  Color(0xFFF2B33D), // ámbar
-  Color(0xFF9CCC65), // lima
-  Color(0xFF4CAF7A), // verde
-  Color(0xFF3FB4B0), // turquesa
-  Color(0xFF8D99AE), // pizarra
-  Color(0xFFB08968), // café
+  Color(0xFF3D8BFF), // azul
+  Color(0xFF8274FF), // índigo
+  Color(0xFFBE68FF), // morado
+  Color(0xFFFF5CA8), // rosa
+  Color(0xFFFF6257), // coral
+  Color(0xFFFF8A2B), // naranja
+  Color(0xFFFFC22E), // ámbar
+  Color(0xFFA3E635), // lima
+  Color(0xFF2FD37A), // verde
+  Color(0xFF1FD1C7), // turquesa
+  Color(0xFF8FA6D6), // pizarra
+  Color(0xFFDE9A62), // canela
 ];
+
+/// Paleta anterior -> nueva (misma posición). Los hábitos ya creados guardan
+/// el color viejo en la BD; se traduce al pintar, sin tocar los datos.
+const Map<int, Color> _legacyColors = {
+  0xFF5B8DEF: Color(0xFF3D8BFF),
+  0xFF7E7CE8: Color(0xFF8274FF),
+  0xFFB57EDC: Color(0xFFBE68FF),
+  0xFFEC6F9E: Color(0xFFFF5CA8),
+  0xFFEF6C57: Color(0xFFFF6257),
+  0xFFFF9F43: Color(0xFFFF8A2B),
+  0xFFF2B33D: Color(0xFFFFC22E),
+  0xFF9CCC65: Color(0xFFA3E635),
+  0xFF4CAF7A: Color(0xFF2FD37A),
+  0xFF3FB4B0: Color(0xFF1FD1C7),
+  0xFF8D99AE: Color(0xFF8FA6D6),
+  0xFFB08968: Color(0xFFDE9A62),
+};
+
+/// Color para pintar un hábito a partir del valor guardado.
+Color habitColorFor(int argb) => _legacyColors[argb] ?? Color(argb);
+
+IconData momentIcon(HabitMoment m) => switch (m) {
+  HabitMoment.morning => Icons.wb_twilight_rounded,
+  HabitMoment.afternoon => Icons.wb_sunny_rounded,
+  HabitMoment.evening => Icons.nightlight_round,
+  HabitMoment.anyTime => Icons.schedule_rounded,
+};
+
+String momentLabel(AppLocalizations l, HabitMoment m) => switch (m) {
+  HabitMoment.morning => l.habitMomentMorning,
+  HabitMoment.afternoon => l.habitMomentAfternoon,
+  HabitMoment.evening => l.habitMomentEvening,
+  HabitMoment.anyTime => l.habitMomentAnyTime,
+};

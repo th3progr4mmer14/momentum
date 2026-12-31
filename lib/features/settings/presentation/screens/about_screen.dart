@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/content_width.dart';
+import '../../../../shared/widgets/icon_badge.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -22,13 +24,13 @@ class AboutScreen extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 24),
-              Icon(
-                Icons.monitor_heart_outlined,
-                size: 72,
-                color: theme.colorScheme.primary,
+              const IconBadge(
+                icon: Icons.bolt_rounded,
+                color: AppColors.spark,
+                size: 96,
               ),
               const SizedBox(height: 16),
-              Text(l.appName, style: theme.textTheme.headlineSmall),
+              Text(l.appName, style: theme.textTheme.headlineMedium),
               Text('${l.version} $_version', style: theme.textTheme.bodyMedium),
               const SizedBox(height: 24),
               OutlinedButton(

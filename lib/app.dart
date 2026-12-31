@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/config/app_modules.dart';
@@ -74,6 +75,13 @@ class _AppState extends ConsumerState<App> {
     }
 
     return MaterialApp.router(
+      // Iconos de la barra de estado legibles aunque no haya AppBar.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: child!,
+      ),
       onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
       routerConfig: router,

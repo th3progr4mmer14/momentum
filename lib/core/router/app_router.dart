@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -27,6 +27,11 @@ import '../../features/inventario/presentation/screens/inventario_screen.dart';
 import '../../features/work_order/presentation/screens/work_order_form_screen.dart';
 import '../../features/work_order/presentation/screens/work_order_screen.dart';
 import '../../features/api_demo/presentation/screens/api_demo_screen.dart';
+import '../../features/habits/presentation/habit_style.dart';
+import '../../l10n/l10n_x.dart';
+import '../../shared/widgets/app_shell.dart';
+import '../../shared/widgets/coming_soon_screen.dart';
+import '../../shared/widgets/soon_art.dart';
 import '../config/app_modules.dart';
 import 'app_routes.dart';
 
@@ -51,8 +56,39 @@ String _homeRoute() {
       .$2;
 }
 
+/// Pestañas principales, en el orden de la barra.
+final List<AppTab> _tabs = [
+  if (AppModules.habits) ...[
+    AppTab(
+      route: AppRoutes.habits,
+      icon: Icons.check_circle_outline_rounded,
+      selectedIcon: Icons.check_circle_rounded,
+      label: (l) => l.navHabits,
+    ),
+    AppTab(
+      route: AppRoutes.stats,
+      icon: Icons.bar_chart_rounded,
+      selectedIcon: Icons.bar_chart_rounded,
+      label: (l) => l.navStats,
+    ),
+    AppTab(
+      route: AppRoutes.challenges,
+      icon: Icons.emoji_events_outlined,
+      selectedIcon: Icons.emoji_events_rounded,
+      label: (l) => l.navChallenges,
+    ),
+  ],
+  AppTab(
+    route: AppRoutes.settings,
+    icon: Icons.settings_outlined,
+    selectedIcon: Icons.settings_rounded,
+    label: (l) => l.navSettings,
+  ),
+];
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh();
+  final rootKey = GlobalKey<NavigatorState>();
 
   ref.listen<AuthStatus>(
     authControllerProvider.select((s) => s.status),
@@ -61,6 +97,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
+    navigatorKey: rootKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -84,23 +121,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
 
       // ---- Módulos (se activan en core/config/app_modules.dart) ----
-      if (AppModules.habits)
-        GoRoute(
-          path: AppRoutes.habits,
-          builder: (_, _) => const HabitsScreen(),
-          routes: [
-            // 'new' y 'stats' van antes que ':id' para que no los confunda
-            // con un id.
-            GoRoute(path: 'new', builder: (_, _) => const HabitFormScreen()),
-            GoRoute(path: 'stats', builder: (_, _) => const HabitStatsScreen()),
-            GoRoute(
-              path: ':id',
-              builder: (_, state) => HabitFormScreen(
-                habitId: int.tryParse(state.pathParameters['id'] ?? ''),
-              ),
-            ),
-          ],
-        ),
       if (AppModules.dashboard)
         GoRoute(
           path: AppRoutes.dashboard,
@@ -200,23 +220,103 @@ final routerProvider = Provider<GoRouter>((ref) {
           builder: (_, _) => const ApiDemoScreen(),
         ),
       // ---- Núcleo: ajustes ----
-      GoRoute(
-        path: AppRoutes.settings,
-        builder: (_, _) => const SettingsScreen(),
-        routes: [
-          GoRoute(
-            path: 'appearance',
-            builder: (_, _) => const AppearanceScreen(),
+      // Las pestañas (barra flotante). Van en el mismo orden que _tabs. Las
+      // pantallas internas usan el navegador raíz: tapan la barra.
+      StatefulShellRoute.indexedStack(
+        parentNavigatorKey: rootKey,
+        builder: (_, _, shell) => AppShell(shell: shell, tabs: _tabs),
+        branches: [
+          if (AppModules.habits) ...[
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.habits,
+                  builder: (_, _) => const HabitsScreen(),
+                  routes: [
+                    // 'new' va antes que ':id' para que no lo confunda con
+                    // un id.
+                    GoRoute(
+                      path: 'new',
+                      parentNavigatorKey: rootKey,
+                      builder: (_, _) => const HabitFormScreen(),
+                    ),
+                    GoRoute(
+                      path: ':id',
+                      parentNavigatorKey: rootKey,
+                      builder: (_, state) => HabitFormScreen(
+                        habitId: int.tryParse(state.pathParameters['id'] ?? ''),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.stats,
+                  builder: (context, _) => ComingSoonScreen(
+                    title: context.l10n.navStats,
+                    hint: context.l10n.statsSoonHint,
+                    illustration: const SoonArt.bars(colors: habitColors),
+                    action: FilledButton(
+                      onPressed: () => context.push(AppRoutes.habitStats),
+                      child: Text(context.l10n.habitStatsTitle),
+                    ),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'year',
+                      parentNavigatorKey: rootKey,
+                      builder: (_, _) => const HabitStatsScreen(),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.challenges,
+                  builder: (context, _) => ComingSoonScreen(
+                    title: context.l10n.navChallenges,
+                    hint: context.l10n.challengesSoonHint,
+                    illustration: const SoonArt.rings(colors: habitColors),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (_, _) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'appearance',
+                    parentNavigatorKey: rootKey,
+                    builder: (_, _) => const AppearanceScreen(),
+                  ),
+                  GoRoute(
+                    path: 'notifications',
+                    parentNavigatorKey: rootKey,
+                    builder: (_, _) => const NotificationsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'monitoring',
+                    parentNavigatorKey: rootKey,
+                    builder: (_, _) => const MonitoringScreen(),
+                  ),
+                  GoRoute(
+                    path: 'about',
+                    parentNavigatorKey: rootKey,
+                    builder: (_, _) => const AboutScreen(),
+                  ),
+                ],
+              ),
+            ],
           ),
-          GoRoute(
-            path: 'notifications',
-            builder: (_, _) => const NotificationsScreen(),
-          ),
-          GoRoute(
-            path: 'monitoring',
-            builder: (_, _) => const MonitoringScreen(),
-          ),
-          GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
         ],
       ),
     ],

@@ -50,13 +50,6 @@ final weekValuesProvider = StreamProvider<Map<int, int>>((ref) {
       .map(_sumByHabit);
 });
 
-/// Un hábito con su progreso del periodo.
-class HabitWithProgress {
-  final Habit habit;
-  final HabitProgress progress;
-  const HabitWithProgress(this.habit, this.progress);
-}
-
 HabitProgress progressFor(Habit h, Map<int, int> today, Map<int, int> week) {
   return HabitProgress.of(
     type: h.type,
@@ -67,37 +60,35 @@ HabitProgress progressFor(Habit h, Map<int, int> today, Map<int, int> week) {
   );
 }
 
-/// Lista de la pantalla principal: combina los tres streams. Se arma a mano
-/// (en vez de un FutureProvider con await) para no parpadear en "cargando"
-/// cada vez que cambia un log.
-final habitsWithProgressProvider =
-    Provider<AsyncValue<List<HabitWithProgress>>>((ref) {
-      final habits = ref.watch(activeHabitsProvider);
-      final today = ref.watch(todayValuesProvider);
-      final week = ref.watch(weekValuesProvider);
+/// Día que se está viendo (y registrando) en la lista. Arranca en hoy y
+/// vuelve a hoy cuando cambia el día. Nunca puede ser un día futuro.
+class SelectedDayController extends Notifier<DateTime> {
+  @override
+  DateTime build() => ref.watch(todayProvider);
 
-      for (final v in [habits, today, week]) {
-        if (v.hasError) return AsyncError(v.error!, v.stackTrace!);
-      }
-      final h = habits.value;
-      final t = today.value;
-      final w = week.value;
-      if (h == null || t == null || w == null) return const AsyncLoading();
+  void select(DateTime day) {
+    final d = DateTime(day.year, day.month, day.day);
+    if (d.isAfter(ref.read(todayProvider))) return;
+    state = d;
+  }
+}
 
-      return AsyncData([
-        for (final habit in h)
-          HabitWithProgress(habit, progressFor(habit, t, w)),
-      ]);
-    });
+final selectedDayProvider = NotifierProvider<SelectedDayController, DateTime>(
+  SelectedDayController.new,
+);
 
-/// Acciones sobre hábitos y su progreso del día.
+/// Acciones sobre hábitos y su progreso del día [_day] (el seleccionado).
+/// Registrar en un día futuro no hace nada.
 class HabitsController {
   final HabitsDao _dao;
+  final DateTime _day;
   final DateTime _today;
 
-  HabitsController(this._dao, this._today);
+  HabitsController(this._dao, {required this._day, required this._today});
 
-  String get _todayKey => dayKey(_today);
+  String get _key => dayKey(_day);
+
+  bool get canLog => !_day.isAfter(_today);
 
   Future<int> create({
     required String name,
@@ -111,6 +102,7 @@ class HabitsController {
     bool reminderEnabled = false,
     List<ReminderTime> reminderTimes = const [],
     String? reminderMessage,
+    HabitMoment timeOfDay = HabitMoment.anyTime,
   }) {
     return _dao.createHabit(
       HabitsCompanion.insert(
@@ -125,6 +117,7 @@ class HabitsController {
         reminderEnabled: Value(reminderEnabled && reminderTimes.isNotEmpty),
         reminderTimes: Value(encodeReminderTimes(reminderTimes)),
         reminderMessage: Value(normalizeReminderMessage(reminderMessage)),
+        timeOfDay: Value(timeOfDay),
       ),
     );
   }
@@ -139,20 +132,27 @@ class HabitsController {
 
   Future<void> delete(int id) => _dao.deleteHabit(id);
 
-  /// Check: marca (1) o desmarca (0) el día de hoy.
+  /// Check: marca (1) o desmarca (0) el día.
   Future<void> setDone(int habitId, bool done) =>
-      _dao.setValue(habitId, _todayKey, done ? 1 : 0);
+      setValue(habitId, done ? 1 : 0);
 
-  /// Count / duration: suma (o resta) al día de hoy.
-  Future<void> add(int habitId, int delta) =>
-      _dao.addProgress(habitId, _todayKey, delta);
+  /// Count / duration: suma (o resta) al día.
+  Future<void> add(int habitId, int delta) async {
+    if (!canLog) return;
+    await _dao.addProgress(habitId, _key, delta);
+  }
 
-  /// Valor exacto de hoy (bottom sheet).
-  Future<void> setToday(int habitId, int value) =>
-      _dao.setValue(habitId, _todayKey, value < 0 ? 0 : value);
+  /// Valor exacto del día (bottom sheet).
+  Future<void> setValue(int habitId, int value) async {
+    if (!canLog) return;
+    await _dao.setValue(habitId, _key, value < 0 ? 0 : value);
+  }
 }
 
 final habitsControllerProvider = Provider<HabitsController>(
-  (ref) =>
-      HabitsController(ref.watch(habitsDaoProvider), ref.watch(todayProvider)),
+  (ref) => HabitsController(
+    ref.watch(habitsDaoProvider),
+    day: ref.watch(selectedDayProvider),
+    today: ref.watch(todayProvider),
+  ),
 );

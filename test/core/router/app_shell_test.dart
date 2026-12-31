@@ -1,0 +1,74 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:momentum/core/database/app_database.dart';
+import 'package:momentum/core/database/database_providers.dart';
+import 'package:momentum/core/providers/providers.dart';
+import 'package:momentum/core/router/app_router.dart';
+import 'package:momentum/core/theme/app_theme.dart';
+import 'package:momentum/l10n/app_localizations.dart';
+
+void main() {
+  testWidgets('las 4 pestañas abren su pantalla y no hay Drawer', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: Consumer(
+          builder: (_, ref, _) => MaterialApp.router(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            routerConfig: ref.watch(routerProvider),
+          ),
+        ),
+      ),
+    );
+    Future<void> settle() async {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+    }
+
+    await settle();
+    expect(find.text('Aún no tienes hábitos'), findsOneWidget);
+    expect(find.byType(Drawer), findsNothing);
+
+    await tester.tap(find.text('Retos'));
+    await settle();
+    expect(find.text('Próximamente'), findsOneWidget);
+
+    await tester.tap(find.text('Estadísticas'));
+    await settle();
+    expect(find.text('Próximamente'), findsOneWidget);
+    // El resumen del año sigue a un toque.
+    await tester.tap(find.text('Resumen del año'));
+    await settle();
+    expect(find.text('Retos'), findsNothing); // tapa la barra
+    await tester.tap(find.byType(BackButton));
+    await settle();
+
+    await tester.tap(find.text('Ajustes'));
+    await settle();
+    expect(find.text('Exportar respaldo'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(db.close);
+  });
+}

@@ -110,7 +110,6 @@ void main() {
     await settle(tester);
 
     expect(find.text('🔥 4'), findsOneWidget);
-    expect(find.byTooltip('Resumen del año'), findsOneWidget);
 
     await unmount(tester);
   });

@@ -16,7 +16,8 @@ const String backupAppId = 'momentum';
 /// - 1: hábitos y logs.
 /// - 2: + reminderEnabled y reminderTimes (lista "HH:mm") en cada hábito.
 /// - 3: + reminderMessage (texto o null) en cada hábito.
-const int backupFormatVersion = 3;
+/// - 4: + timeOfDay (nombre de HabitMoment) en cada hábito.
+const int backupFormatVersion = 4;
 
 /// Por qué un archivo no se puede importar. La UI traduce cada código.
 enum BackupErrorCode {
@@ -89,6 +90,7 @@ Map<String, Object?> _habitToJson(Habit h) => {
     for (final t in decodeReminderTimes(h.reminderTimes)) t.format(),
   ],
   'reminderMessage': h.reminderMessage,
+  'timeOfDay': h.timeOfDay.name,
 };
 
 Map<String, Object?> _logToJson(HabitLog l) => {
@@ -114,9 +116,9 @@ String encodeBackup(BackupData data) =>
 
 /// Migraciones de formato: cada entrada convierte un JSON de la versión
 /// [key] a la versión [key] + 1, así los respaldos viejos se siguen
-/// pudiendo importar. Para un formatVersion 4 se agrega `3: _v3ToV4`.
+/// pudiendo importar. Para un formatVersion 5 se agrega `4: _v4ToV5`.
 final Map<int, Map<String, Object?> Function(Map<String, Object?>)>
-_migrations = {1: _v1ToV2, 2: _v2ToV3};
+_migrations = {1: _v1ToV2, 2: _v2ToV3, 3: _v3ToV4};
 
 /// v1 no tenía recordatorios: todos quedan apagados y sin horas.
 Map<String, Object?> _v1ToV2(Map<String, Object?> json) => _addToHabits(
@@ -128,6 +130,10 @@ Map<String, Object?> _v1ToV2(Map<String, Object?> json) => _addToHabits(
 /// v2 no tenía mensaje propio: todos usan el genérico.
 Map<String, Object?> _v2ToV3(Map<String, Object?> json) =>
     _addToHabits(json, version: 3, fields: {'reminderMessage': null});
+
+/// v3 no tenía momento del día: todos quedan en "cualquier hora".
+Map<String, Object?> _v3ToV4(Map<String, Object?> json) =>
+    _addToHabits(json, version: 4, fields: {'timeOfDay': 'anyTime'});
 
 /// Agrega [fields] a cada hábito y sube el formato a [version].
 /// Si un hábito no es un objeto se deja igual (la validación lo reporta).
@@ -204,6 +210,7 @@ BackupData decodeBackup(String source) {
       reminderEnabled: hr.boolean('reminderEnabled'),
       reminderTimes: encodeReminderTimes(hr.reminderTimes('reminderTimes')),
       reminderMessage: hr.reminderMessage('reminderMessage'),
+      timeOfDay: hr.enumByName('timeOfDay', HabitMoment.values),
     );
     if (!habitIds.add(habit.id)) {
       throw BackupFormatException(BackupErrorCode.duplicate, 'habits[$i].id');

@@ -83,6 +83,24 @@ flutter:
   generate: true
   uses-material-design: true
 
+  # Licencia SIL OFL 1.1 (ver el OFL.txt); sale en la pantalla de licencias.
+  assets:
+    - assets/fonts/OFL.txt
+
+  fonts:
+    - family: Gabarito
+      fonts:
+        - asset: assets/fonts/Gabarito-400.ttf
+          weight: 400
+        - asset: assets/fonts/Gabarito-500.ttf
+          weight: 500
+        - asset: assets/fonts/Gabarito-600.ttf
+          weight: 600
+        - asset: assets/fonts/Gabarito-700.ttf
+          weight: 700
+        - asset: assets/fonts/Gabarito-800.ttf
+          weight: 800
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

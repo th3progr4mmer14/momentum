@@ -1,34 +1,45 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../data/tables.dart';
 import '../../domain/format_minutes.dart';
+import '../habit_style.dart';
 import 'habit_card.dart';
 
-/// Bottom sheet para restar o poner el valor exacto de HOY.
+/// Bottom sheet para restar o poner el valor exacto del día seleccionado.
 /// count: unidades. duration: horas + minutos (regresa minutos).
 /// Regresa el nuevo valor o null.
 Future<int?> showHabitAdjustSheet(
   BuildContext context, {
   required Habit habit,
-  required int todayValue,
+  required int dayValue,
+  required String title,
 }) {
   return showModalBottomSheet<int>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _HabitAdjustSheet(habit: habit, todayValue: todayValue),
+    // Encima de la barra flotante.
+    useRootNavigator: true,
+    builder: (_) =>
+        _HabitAdjustSheet(habit: habit, dayValue: dayValue, title: title),
   );
 }
 
 class _HabitAdjustSheet extends StatefulWidget {
   final Habit habit;
-  final int todayValue;
+  final int dayValue;
+  final String title;
 
-  const _HabitAdjustSheet({required this.habit, required this.todayValue});
+  const _HabitAdjustSheet({
+    required this.habit,
+    required this.dayValue,
+    required this.title,
+  });
 
   @override
   State<_HabitAdjustSheet> createState() => _HabitAdjustSheetState();
@@ -54,7 +65,7 @@ class _HabitAdjustSheetState extends State<_HabitAdjustSheet> {
   @override
   void initState() {
     super.initState();
-    final v = widget.todayValue;
+    final v = widget.dayValue;
     _main = TextEditingController(text: _isDuration ? '${v ~/ 60}' : '$v');
     _minutes = TextEditingController(text: '${v % 60}');
     // Para refrescar el texto formateado mientras escribes.
@@ -85,7 +96,10 @@ class _HabitAdjustSheetState extends State<_HabitAdjustSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final color = Color(widget.habit.color);
+    final color = readableOn(
+      habitColorFor(widget.habit.color),
+      theme.colorScheme.surfaceContainerLow,
+    );
     final stepLabel = _isDuration ? formatMinutes(_step) : '$_step';
 
     final input = _isDuration
@@ -119,7 +133,9 @@ class _HabitAdjustSheetState extends State<_HabitAdjustSheet> {
         24,
         0,
         24,
-        24 + MediaQuery.viewInsetsOf(context).bottom,
+        24 +
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.paddingOf(context).bottom,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -127,7 +143,7 @@ class _HabitAdjustSheetState extends State<_HabitAdjustSheet> {
         children: [
           Text(widget.habit.name, style: theme.textTheme.titleLarge),
           Text(
-            l.habitAdjustTitle,
+            widget.title,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.outline,
             ),
@@ -145,7 +161,7 @@ class _HabitAdjustSheetState extends State<_HabitAdjustSheet> {
           const SizedBox(height: 20),
           Row(
             children: [
-              IconButton.outlined(
+              IconButton.filledTonal(
                 tooltip: '${l.habitSubtract} $stepLabel',
                 onPressed: () => _shift(-_step),
                 icon: const Icon(Icons.remove),
@@ -153,7 +169,7 @@ class _HabitAdjustSheetState extends State<_HabitAdjustSheet> {
               const SizedBox(width: 12),
               Expanded(child: input),
               const SizedBox(width: 12),
-              IconButton.outlined(
+              IconButton.filledTonal(
                 tooltip: '+$stepLabel',
                 onPressed: () => _shift(_step),
                 icon: Icon(Icons.add, color: color),

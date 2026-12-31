@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/content_width.dart';
+import '../../../../shared/widgets/pill_selector.dart';
+import '../../../../shared/widgets/section_card.dart';
 import '../providers/settings_controller.dart';
 
 class MonitoringScreen extends ConsumerWidget {
@@ -13,7 +15,6 @@ class MonitoringScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
     final settings = ref.watch(settingsControllerProvider);
     final ctrl = ref.read(settingsControllerProvider.notifier);
 
@@ -23,21 +24,17 @@ class MonitoringScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(l.refreshInterval, style: textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              l.refreshEvery(settings.refreshSeconds),
-              style: textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            SegmentedButton<int>(
-              showSelectedIcon: false,
-              segments: [
-                for (final s in _options)
-                  ButtonSegment(value: s, label: Text('$s s')),
+            SectionCard(
+              title: l.refreshInterval,
+              children: [
+                Text(l.refreshEvery(settings.refreshSeconds)),
+                const SizedBox(height: 12),
+                PillSelector<int>(
+                  options: [for (final s in _options) PillOption(s, '$s s')],
+                  selected: settings.refreshSeconds,
+                  onChanged: ctrl.setRefreshSeconds,
+                ),
               ],
-              selected: {settings.refreshSeconds},
-              onSelectionChanged: (v) => ctrl.setRefreshSeconds(v.first),
             ),
           ],
         ),

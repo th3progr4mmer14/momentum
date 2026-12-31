@@ -42,17 +42,23 @@ HabitStats statsForHabit(Habit h, DayValues? logs, DateTime today) =>
       today: today,
     );
 
-/// Rachas por hábito activo. Mientras carga devuelve un mapa vacío (las
-/// cards simplemente no muestran la racha todavía).
-final habitStreaksProvider = Provider<Map<int, HabitStreaks>>((ref) {
+/// Estadísticas por hábito activo (mapa vacío mientras carga).
+final habitStatsMapProvider = Provider<Map<int, HabitStats>>((ref) {
   final habits = ref.watch(activeHabitsProvider).value;
   final index = ref.watch(habitLogsIndexProvider).value;
   if (habits == null || index == null) return const {};
   final today = ref.watch(todayProvider);
-  return {
-    for (final h in habits) h.id: statsForHabit(h, index[h.id], today).streaks,
-  };
+  return {for (final h in habits) h.id: statsForHabit(h, index[h.id], today)};
 });
+
+/// Rachas por hábito activo. Mientras carga devuelve un mapa vacío (las
+/// cards simplemente no muestran la racha todavía).
+final habitStreaksProvider = Provider<Map<int, HabitStreaks>>(
+  (ref) => {
+    for (final e in ref.watch(habitStatsMapProvider).entries)
+      e.key: e.value.streaks,
+  },
+);
 
 /// Lo que se pinta de un hábito en un año.
 class HabitYearSummary {

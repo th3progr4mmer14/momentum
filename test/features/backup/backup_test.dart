@@ -48,6 +48,7 @@ void main() {
         reminderEnabled: const Value(true),
         reminderTimes: const Value('["08:00","20:30"]'),
         reminderMessage: const Value('¿Ya tomaste agua, papu? 💧'),
+        timeOfDay: const Value(HabitMoment.evening),
       ),
     );
     final borrar = await dao.createHabit(
@@ -116,6 +117,8 @@ void main() {
       expect(habits.first.reminderTimes, '["08:00","20:30"]');
       expect(habits.first.reminderMessage, '¿Ya tomaste agua, papu? 💧');
       expect(habits.last.reminderMessage, isNull);
+      expect(habits.first.timeOfDay, HabitMoment.evening);
+      expect(habits.last.timeOfDay, HabitMoment.anyTime);
 
       // Los logs siguen apuntando a sus hábitos (y el cascade sigue vivo).
       await target.habitsDao.deleteHabit(3);
@@ -129,7 +132,7 @@ void main() {
               as Map<String, Object?>;
 
       expect(map['app'], 'momentum');
-      expect(map['formatVersion'], 3);
+      expect(map['formatVersion'], 4);
       expect(
         DateTime.parse(map['exportedAt']! as String).toLocal(),
         DateTime(2026, 12, 20, 9, 30),
@@ -145,6 +148,8 @@ void main() {
       expect(habits.first['reminderTimes'], ['08:00', '20:30']);
       expect(habits.first['reminderMessage'], '¿Ya tomaste agua, papu? 💧');
       expect(habits.last, containsPair('reminderMessage', null));
+      expect(habits.first['timeOfDay'], 'evening');
+      expect(habits.last['timeOfDay'], 'anyTime');
       expect(habits.last['reminderEnabled'], false);
       expect(habits.last['reminderTimes'], isEmpty);
       final logs = (map['logs']! as List).cast<Map<String, Object?>>();
@@ -234,7 +239,7 @@ void main() {
 
     test('formatVersion desconocido', () async {
       await expectRejected(
-        edit((m) => m['formatVersion'] = 4),
+        edit((m) => m['formatVersion'] = 5),
         BackupErrorCode.unsupportedVersion,
       );
       await expectRejected(
@@ -270,6 +275,8 @@ void main() {
         (m) => firstHabit(m)['reminderMessage'] = 5,
         (m) => firstHabit(m)['reminderMessage'] = 'a' * 81,
         (m) => firstHabit(m).remove('reminderMessage'),
+        (m) => firstHabit(m).remove('timeOfDay'),
+        (m) => firstHabit(m)['timeOfDay'] = 'midnight',
         (m) => firstHabit(m)['reminderTimes'] = ['8:00'],
         (m) => firstHabit(m)['reminderTimes'] = ['25:00'],
         (m) => firstHabit(m)['reminderTimes'] = ['08:00', '08:00'],
@@ -309,17 +316,48 @@ void main() {
     expect((await habitsOf(target)).first.reminderMessage, message);
   });
 
+  test(
+    'formatVersion 3 (sin momento del día): queda "cualquier hora"',
+    () async {
+      await seed(source);
+      final latest =
+          jsonDecode(await serviceFor(source).exportJson())
+              as Map<String, Object?>;
+      final v3 = {
+        ...latest,
+        'formatVersion': 3,
+        'habits': [
+          for (final h
+              in (latest['habits']! as List).cast<Map<String, Object?>>())
+            {...h}..remove('timeOfDay'),
+        ],
+      };
+
+      final svc = serviceFor(target);
+      await svc.importReplacing(svc.parse(jsonEncode(v3)));
+
+      expect(await habitsOf(target), [
+        for (final h in await habitsOf(source))
+          h.copyWith(timeOfDay: HabitMoment.anyTime),
+      ]);
+      expect(await logsOf(target), await logsOf(source));
+    },
+  );
+
   test('formatVersion 2 (sin mensaje): conserva los recordatorios', () async {
     await seed(source);
-    final v3 =
+    final latest =
         jsonDecode(await serviceFor(source).exportJson())
             as Map<String, Object?>;
     final v2 = {
-      ...v3,
+      ...latest,
       'formatVersion': 2,
       'habits': [
-        for (final h in (v3['habits']! as List).cast<Map<String, Object?>>())
-          {...h}..remove('reminderMessage'),
+        for (final h
+            in (latest['habits']! as List).cast<Map<String, Object?>>())
+          {...h}
+            ..remove('reminderMessage')
+            ..remove('timeOfDay'),
       ],
     };
 
@@ -328,7 +366,10 @@ void main() {
 
     expect(await habitsOf(target), [
       for (final h in await habitsOf(source))
-        h.copyWith(reminderMessage: const Value(null)),
+        h.copyWith(
+          reminderMessage: const Value(null),
+          timeOfDay: HabitMoment.anyTime,
+        ),
     ]);
     expect(await logsOf(target), await logsOf(source));
   });
@@ -349,7 +390,8 @@ void main() {
             {...h}
               ..remove('reminderEnabled')
               ..remove('reminderTimes')
-              ..remove('reminderMessage'),
+              ..remove('reminderMessage')
+              ..remove('timeOfDay'),
         ],
       };
 
@@ -367,6 +409,7 @@ void main() {
             reminderEnabled: false,
             reminderTimes: '[]',
             reminderMessage: const Value(null),
+            timeOfDay: HabitMoment.anyTime,
           ),
       ]);
       expect(await logsOf(target), await logsOf(source));
