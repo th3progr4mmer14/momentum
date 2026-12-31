@@ -144,6 +144,9 @@ class HabitCard extends StatelessWidget {
   /// Pulsación larga en el botón (count / duration): ajuste exacto.
   final VoidCallback? onActionLongPress;
 
+  /// Botón ▶ de los hábitos de tiempo: abre el temporizador.
+  final VoidCallback? onTimer;
+
   /// Racha actual; con 0 no se muestra.
   final int streak;
 
@@ -160,6 +163,7 @@ class HabitCard extends StatelessWidget {
     this.onTap,
     this.onAction,
     this.onActionLongPress,
+    this.onTimer,
     this.streak = 0,
     this.recent = const [],
     this.challenge,
@@ -261,7 +265,13 @@ class HabitCard extends StatelessWidget {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   if (recent.isNotEmpty)
-                                    _RecentDays(days: recent, colors: c),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: _RecentDays(
+                                        days: recent,
+                                        colors: c,
+                                      ),
+                                    ),
                                   if (streak > 0)
                                     HabitStreakBadge(
                                       streak: streak,
@@ -278,6 +288,23 @@ class HabitCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
+                      if (onTimer != null) ...[
+                        IconButton(
+                          tooltip: l.timerOpen,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 44,
+                            height: 44,
+                          ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: c.track,
+                            foregroundColor: c.text,
+                            shape: const CircleBorder(),
+                          ),
+                          onPressed: onTimer,
+                          icon: const Icon(Icons.play_arrow_rounded, size: 28),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                       _ActionButton(
                         habit: habit,
                         progress: progress,

@@ -9,6 +9,7 @@ import '../../../../core/providers/providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../habits/presentation/providers/habits_controller.dart';
 import '../../../settings/presentation/providers/settings_controller.dart';
+import '../../../timer/presentation/providers/timer_providers.dart';
 import '../../data/local_notifications_scheduler.dart';
 import '../../data/reminder_scheduler.dart';
 import '../../domain/reminder_plan.dart';
@@ -26,11 +27,15 @@ class ReminderInputs {
   /// Pausa global (Ajustes → Notificaciones).
   final bool paused;
 
+  /// Lugares del tope de iOS que ocupa el temporizador (0 o 1).
+  final int reserved;
+
   const ReminderInputs({
     required this.habits,
     required this.todayValues,
     required this.weekValues,
     this.paused = false,
+    this.reserved = 0,
   });
 }
 
@@ -62,6 +67,7 @@ class ReminderService {
       todayValues: inputs.todayValues,
       weekValues: inputs.weekValues,
       now: now ?? _now(),
+      limit: maxPendingReminders - inputs.reserved,
     );
     final l = _l10n();
     for (final (i, r) in plan.indexed) {
@@ -83,9 +89,16 @@ class ReminderService {
   /// reprogramaciones pedidas antes esperan a que termine.
   Future<void> init({
     required String channelName,
+    required String timerChannelName,
     required void Function(String? payload) onTap,
-  }) =>
-      _initialized ??= _scheduler.init(channelName: channelName, onTap: onTap);
+  }) => _initialized ??= _scheduler.init(
+    channelName: channelName,
+    timerChannelName: timerChannelName,
+    onTap: onTap,
+  );
+
+  /// Termina cuando el plugin está listo (de inmediato si no se inició).
+  Future<void> get ready => _initialized ?? Future.value();
 
   // --- Cola: los cambios llegan seguidos (cada +1 en un hábito); se
   // reprograma uno a la vez y siempre con lo más reciente.
@@ -186,6 +199,9 @@ final reminderInputsProvider = Provider<ReminderInputs?>((ref) {
     todayValues: today,
     weekValues: week,
     paused: ref.watch(remindersPausedProvider),
+    reserved: ref.watch(habitTimerProvider.select((t) => t?.endsAt != null))
+        ? 1
+        : 0,
   );
 });
 

@@ -13,6 +13,10 @@ class ProgressRing extends StatelessWidget {
   final Color trackColor;
   final Widget? child;
 
+  /// false si el avance llega en pasitos continuos (temporizador): animar
+  /// cada uno repintaría sin parar.
+  final bool animate;
+
   const ProgressRing({
     super.key,
     required this.fraction,
@@ -21,6 +25,7 @@ class ProgressRing extends StatelessWidget {
     required this.trackColor,
     this.strokeWidth = 4,
     this.child,
+    this.animate = true,
   });
 
   @override
@@ -29,7 +34,9 @@ class ProgressRing extends StatelessWidget {
       dimension: size,
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: fraction.clamp(0.0, 1.0)),
-        duration: AppMotion.of(context, AppMotion.fill),
+        duration: animate
+            ? AppMotion.of(context, AppMotion.fill)
+            : Duration.zero,
         curve: AppMotion.curve,
         builder: (_, value, child) => CustomPaint(
           painter: _RingPainter(value, strokeWidth, color, trackColor),

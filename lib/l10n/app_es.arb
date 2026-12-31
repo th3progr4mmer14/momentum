@@ -1131,5 +1131,105 @@
       }
     }
   },
-  "tabHasNews": "Con novedades"
+  "tabHasNews": "Con novedades",
+  "timerTitle": "Temporizador",
+  "timerOpen": "Abrir temporizador",
+  "timerCountdown": "Regresiva",
+  "timerStopwatch": "Cronómetro",
+  "timerProgress": "{when}: {value} / {target}",
+  "@timerProgress": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "timerThisWeek": "Esta semana",
+  "timerReady": "Listo para empezar",
+  "timerStopwatchHint": "Cuenta sin límite",
+  "timerRunning": "En marcha",
+  "timerPaused": "En pausa",
+  "timerEndsAt": "Termina a las {time}",
+  "@timerEndsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timerStart": "Iniciar",
+  "timerPause": "Pausar",
+  "timerResume": "Reanudar",
+  "timerLess": "Quitar 5 minutos",
+  "timerMore": "Agregar 5 minutos",
+  "timerReset": "Reiniciar",
+  "timerFinish": "Terminar",
+  "timerDone": "Listo",
+  "timerLogged": "+{minutes} a {name}",
+  "@timerLogged": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timerLoggedGoal": "{logged} · Meta cumplida 🎉",
+  "@timerLoggedGoal": {
+    "placeholders": {
+      "logged": {
+        "type": "String"
+      }
+    }
+  },
+  "timerGoalReached": "Meta cumplida 🎉",
+  "timerNothingLogged": "Fueron menos de 30 segundos: no se registró nada",
+  "timerExitTitle": "El temporizador sigue corriendo",
+  "timerExitMessage": "¿Qué hacemos con el tiempo que llevas?",
+  "timerExitKeep": "Seguir en segundo plano",
+  "timerExitLog": "Registrar {minutes}",
+  "@timerExitLog": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "timerExitDiscard": "Descartar",
+  "timerBusyTitle": "Ya hay un temporizador",
+  "timerBusyMessage": "Tienes uno abierto con {name}. Para empezar este, se registra lo que lleva ese.",
+  "@timerBusyMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timerBusyOpen": "Ver ese",
+  "timerBusyReplace": "Registrar y empezar",
+  "timerNoAlerts": "Las notificaciones están apagadas: si sales de la app, no sabrás cuándo termina.",
+  "timerNotificationTitle": "⏱️ {name}: ¡tiempo cumplido!",
+  "@timerNotificationTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timerNotificationBody": "Toca para registrar {minutes}.",
+  "@timerNotificationBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  }
 }

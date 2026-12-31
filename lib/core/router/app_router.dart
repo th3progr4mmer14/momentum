@@ -27,6 +27,7 @@ import '../../features/settings/presentation/screens/notifications_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/inventario/presentation/screens/inventario_form_screen.dart';
 import '../../features/inventario/presentation/screens/inventario_screen.dart';
+import '../../features/timer/presentation/screens/habit_timer_screen.dart';
 import '../../features/work_order/presentation/screens/work_order_form_screen.dart';
 import '../../features/work_order/presentation/screens/work_order_screen.dart';
 import '../../features/api_demo/presentation/screens/api_demo_screen.dart';
@@ -95,6 +96,9 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(refresh.dispose);
 
+  // Ruta pedida (al tocar una notificación) antes de saber si hay sesión.
+  String? pending;
+
   return GoRouter(
     navigatorKey: rootKey,
     initialLocation: AppRoutes.splash,
@@ -105,13 +109,16 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       switch (status) {
         case AuthStatus.unknown:
-          return loc == AppRoutes.splash ? null : AppRoutes.splash;
+          if (loc == AppRoutes.splash) return null;
+          if (loc != AppRoutes.login) pending = state.uri.toString();
+          return AppRoutes.splash;
         case AuthStatus.unauthenticated:
           return loc == AppRoutes.login ? null : AppRoutes.login;
         case AuthStatus.authenticated:
-          return (loc == AppRoutes.login || loc == AppRoutes.splash)
-              ? _homeRoute()
-              : null;
+          if (loc != AppRoutes.login && loc != AppRoutes.splash) return null;
+          final target = pending ?? _homeRoute();
+          pending = null;
+          return target;
       }
     },
     routes: [
@@ -251,6 +258,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                       path: 'new',
                       parentNavigatorKey: rootKey,
                       builder: (_, _) => const HabitFormScreen(),
+                    ),
+                    // Hermana de ':id' y no hija: volver regresa a la lista.
+                    GoRoute(
+                      path: ':id/timer',
+                      parentNavigatorKey: rootKey,
+                      builder: (_, state) => HabitTimerScreen(
+                        habitId:
+                            int.tryParse(state.pathParameters['id'] ?? '') ??
+                            -1,
+                      ),
                     ),
                     GoRoute(
                       path: ':id',

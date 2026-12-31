@@ -987,5 +987,105 @@
       }
     }
   },
-  "tabHasNews": "Has news"
+  "tabHasNews": "Has news",
+  "timerTitle": "Timer",
+  "timerOpen": "Open timer",
+  "timerCountdown": "Countdown",
+  "timerStopwatch": "Stopwatch",
+  "timerProgress": "{when}: {value} / {target}",
+  "@timerProgress": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "timerThisWeek": "This week",
+  "timerReady": "Ready to start",
+  "timerStopwatchHint": "Counts with no limit",
+  "timerRunning": "Running",
+  "timerPaused": "Paused",
+  "timerEndsAt": "Ends at {time}",
+  "@timerEndsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timerStart": "Start",
+  "timerPause": "Pause",
+  "timerResume": "Resume",
+  "timerLess": "Remove 5 minutes",
+  "timerMore": "Add 5 minutes",
+  "timerReset": "Reset",
+  "timerFinish": "Finish",
+  "timerDone": "Done",
+  "timerLogged": "+{minutes} to {name}",
+  "@timerLogged": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timerLoggedGoal": "{logged} · Goal reached 🎉",
+  "@timerLoggedGoal": {
+    "placeholders": {
+      "logged": {
+        "type": "String"
+      }
+    }
+  },
+  "timerGoalReached": "Goal reached 🎉",
+  "timerNothingLogged": "Under 30 seconds: nothing was logged",
+  "timerExitTitle": "The timer is still running",
+  "timerExitMessage": "What should we do with your time so far?",
+  "timerExitKeep": "Keep it running",
+  "timerExitLog": "Log {minutes}",
+  "@timerExitLog": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "timerExitDiscard": "Discard",
+  "timerBusyTitle": "A timer is already on",
+  "timerBusyMessage": "You have one open with {name}. Starting this one logs the time on that one.",
+  "@timerBusyMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timerBusyOpen": "Open that one",
+  "timerBusyReplace": "Log and start",
+  "timerNoAlerts": "Notifications are off: if you leave the app, you won't know when it ends.",
+  "timerNotificationTitle": "⏱️ {name}: time's up!",
+  "@timerNotificationTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timerNotificationBody": "Tap to log {minutes}.",
+  "@timerNotificationBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  }
 }

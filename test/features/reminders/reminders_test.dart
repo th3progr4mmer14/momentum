@@ -9,6 +9,7 @@ import 'package:momentum/features/reminders/data/reminder_scheduler.dart';
 import 'package:momentum/features/reminders/domain/reminder_plan.dart';
 import 'package:momentum/features/reminders/presentation/reminder_messages.dart';
 import 'package:momentum/features/reminders/presentation/providers/reminder_providers.dart';
+import 'package:momentum/features/timer/presentation/providers/timer_providers.dart';
 import 'package:momentum/l10n/app_localizations.dart';
 
 /// Sábado 19 dic 2026, 12:00. Semana actual: lun 14 – dom 20.
@@ -67,13 +68,20 @@ class FakeScheduler implements ReminderScheduler {
   @override
   Future<void> init({
     required String channelName,
+    required String timerChannelName,
     required void Function(String? payload) onTap,
   }) async => calls.add('init');
 
   @override
   Future<void> cancelAll() async {
     calls.add('cancelAll');
-    pending.clear();
+    pending.removeWhere((id, _) => id != timerNotificationId);
+  }
+
+  @override
+  Future<void> cancel(int id) async {
+    calls.add('cancel');
+    pending.remove(id);
   }
 
   @override
@@ -83,8 +91,14 @@ class FakeScheduler implements ReminderScheduler {
     required String title,
     required String body,
     required String payload,
+    NotificationKind kind = NotificationKind.reminder,
   }) async {
-    expect(payload, 'habits');
+    if (kind == NotificationKind.timer) {
+      expect(id, timerNotificationId);
+      expect(timerHabitId(payload), isNotNull);
+    } else {
+      expect(payload, 'habits');
+    }
     calls.add('schedule');
     pending[id] = (at: at, title: title, body: body);
   }
@@ -394,8 +408,35 @@ void main() {
       expect(scheduler.pending, hasLength(maxPendingReminders));
     });
 
+    test('con el temporizador corriendo se le guarda su lugar', () async {
+      await scheduler.schedule(
+        id: timerNotificationId,
+        at: now.add(const Duration(minutes: 45)),
+        title: 't',
+        body: 'b',
+        payload: 'timer:1',
+        kind: NotificationKind.timer,
+      );
+      await service.reschedule(
+        ReminderInputs(
+          habits: [
+            for (var i = 1; i <= 20; i++)
+              habit(
+                id: i,
+                times: const ['13:00', '15:00', '17:00', '19:00', '21:00'],
+              ),
+          ],
+          todayValues: {},
+          weekValues: {},
+          reserved: 1,
+        ),
+      );
+      expect(scheduler.pending, hasLength(maxPendingReminders));
+      expect(scheduler.pending, contains(timerNotificationId));
+    });
+
     test('request(): varias seguidas terminan con lo más reciente', () async {
-      service.init(channelName: 'x', onTap: (_) {});
+      service.init(channelName: 'x', timerChannelName: 'y', onTap: (_) {});
       for (var v = 0; v <= 8; v++) {
         service.request(
           ReminderInputs(

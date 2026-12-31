@@ -14,6 +14,8 @@ import '../../../../shared/widgets/page_header.dart';
 import '../../../backup/presentation/providers/backup_providers.dart';
 import '../../../backup/presentation/widgets/backup_reminder_banner.dart';
 import '../../../challenges/presentation/providers/challenge_providers.dart';
+import '../../../timer/presentation/providers/timer_providers.dart';
+import '../../../timer/presentation/widgets/timer_banner.dart';
 import '../../data/tables.dart';
 import '../../domain/day_completion.dart';
 import '../day_label.dart';
@@ -49,6 +51,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     final items = ref.watch(habitsWithProgressProvider);
     final header = dayHeader(context, ref);
     final hasHabits = items.value?.isNotEmpty ?? false;
+    final hasTimer = ref.watch(habitTimerProvider.select((t) => t != null));
 
     return Scaffold(
       body: Stack(
@@ -93,6 +96,19 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
               ),
             ),
           ),
+          if (hasTimer)
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: MediaQuery.paddingOf(context).bottom,
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: const TimerBanner(),
+                ),
+              ),
+            ),
           Positioned.fill(
             child: ConfettiBurst(key: _confetti, colors: habitColors),
           ),
@@ -125,7 +141,16 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     }
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, bottom + 24),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        bottom +
+            24 +
+            (ref.watch(habitTimerProvider.select((t) => t != null))
+                ? timerBannerSpace
+                : 0),
+      ),
       children: [
         if (ref.watch(showBackupReminderProvider)) const BackupReminderBanner(),
         for (final moment in HabitMoment.values)
@@ -418,6 +443,9 @@ class _HabitTile extends ConsumerWidget {
         ),
         onTap: () => context.push(AppRoutes.habitEdit(habit.id)),
         onAction: () => _onAction(ref, ctrl),
+        onTimer: habit.type == HabitType.duration
+            ? () => context.push(AppRoutes.habitTimer(habit.id))
+            : null,
         onActionLongPress: habit.type == HabitType.check
             ? null
             : () => _onLongPress(context, ref, ctrl),

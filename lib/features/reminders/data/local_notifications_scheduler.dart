@@ -13,18 +13,22 @@ const String fallbackTimeZone = 'America/Mexico_City';
 class LocalNotificationsScheduler implements ReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin;
   String _channelName = 'Reminders';
+  String _timerChannelName = 'Timer';
 
   LocalNotificationsScheduler([FlutterLocalNotificationsPlugin? plugin])
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   static const _channelId = 'habit_reminders';
+  static const _timerChannelId = 'habit_timer';
 
   @override
   Future<void> init({
     required String channelName,
+    required String timerChannelName,
     required void Function(String? payload) onTap,
   }) async {
     _channelName = channelName;
+    _timerChannelName = timerChannelName;
     await _initTimeZone();
     await _plugin.initialize(
       settings: const InitializationSettings(
@@ -66,7 +70,14 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> cancelAll() => _plugin.cancelAllPendingNotifications();
+  Future<void> cancelAll() async {
+    for (final n in await _plugin.pendingNotificationRequests()) {
+      if (n.id != timerNotificationId) await _plugin.cancel(id: n.id);
+    }
+  }
+
+  @override
+  Future<void> cancel(int id) => _plugin.cancel(id: id);
 
   @override
   Future<void> schedule({
@@ -75,21 +86,42 @@ class LocalNotificationsScheduler implements ReminderScheduler {
     required String title,
     required String body,
     required String payload,
-  }) {
+    NotificationKind kind = NotificationKind.reminder,
+  }) async {
+    final timer = kind == NotificationKind.timer;
+    final exact =
+        timer &&
+        (await _plugin
+                .resolvePlatformSpecificImplementation<
+                  AndroidFlutterLocalNotificationsPlugin
+                >()
+                ?.canScheduleExactNotifications() ??
+            false);
     return _plugin.zonedSchedule(
       id: id,
       scheduledDate: tz.TZDateTime.from(at, tz.local),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
+          timer ? _timerChannelId : _channelId,
+          timer ? _timerChannelName : _channelName,
           importance: Importance.high,
           priority: Priority.high,
         ),
-        iOS: const DarwinNotificationDetails(),
+        iOS: timer
+            ? const DarwinNotificationDetails(
+                presentAlert: false,
+                presentBanner: false,
+                presentList: false,
+                presentSound: true,
+                interruptionLevel: InterruptionLevel.active,
+              )
+            : const DarwinNotificationDetails(),
       ),
-      // Inexacta: no requiere el permiso de alarmas exactas en Android.
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      // Los recordatorios, inexactos: no requieren el permiso de alarmas
+      // exactas en Android.
+      androidScheduleMode: exact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
       title: title,
       body: body,
       payload: payload,

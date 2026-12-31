@@ -11,6 +11,8 @@ import 'features/habits/presentation/providers/habits_controller.dart';
 import 'features/map/presentation/providers/trails_controller.dart';
 import 'features/reminders/presentation/providers/reminder_providers.dart';
 import 'features/settings/presentation/providers/settings_controller.dart';
+import 'features/timer/presentation/providers/timer_providers.dart';
+import 'features/timer/presentation/widgets/timer_host.dart';
 import 'l10n/l10n_x.dart';
 
 class App extends ConsumerStatefulWidget {
@@ -36,7 +38,8 @@ class _AppState extends ConsumerState<App> {
     );
     service.init(
       channelName: l.remindersChannel,
-      onTap: (_) => ref.read(routerProvider).go(AppRoutes.habits),
+      timerChannelName: l.timerTitle,
+      onTap: _openNotification,
     );
 
     // Al volver a primer plano: puede ser otro día (el timer de
@@ -48,6 +51,17 @@ class _AppState extends ConsumerState<App> {
         ref.read(reminderServiceProvider).request();
       },
     );
+  }
+
+  /// Recordatorio: la lista de hábitos. Temporizador: su pantalla, que
+  /// registra el tiempo y muestra el resumen.
+  void _openNotification(String? payload) {
+    final router = ref.read(routerProvider);
+    final habitId = timerHabitId(payload);
+    if (habitId == null) return router.go(AppRoutes.habits);
+    final route = AppRoutes.habitTimer(habitId);
+    ref.read(timerScreenPresenceProvider).habitId = habitId;
+    if (router.state.matchedLocation != route) router.go(route);
   }
 
   @override
@@ -80,7 +94,7 @@ class _AppState extends ConsumerState<App> {
         value: Theme.of(context).brightness == Brightness.dark
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
-        child: child!,
+        child: AppModules.habits ? TimerHost(child: child!) : child!,
       ),
       onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,

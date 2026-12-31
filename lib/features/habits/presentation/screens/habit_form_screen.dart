@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_x.dart';
@@ -399,6 +400,15 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                 const SizedBox(height: 24),
                 if (_existing != null) ...[
                   HabitStatsSection(habitId: _existing!.id),
+                  if (_existing!.type == HabitType.duration) ...[
+                    const SizedBox(height: 12),
+                    FilledButton.tonalIcon(
+                      onPressed: () =>
+                          context.push(AppRoutes.habitTimer(_existing!.id)),
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text(l.timerOpen),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                 ],
                 SectionCard(
