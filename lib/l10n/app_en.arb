@@ -423,8 +423,6 @@
   "settingsHabitRemindersDesc": "Turn off to pause all reminders without losing their times",
   "navStats": "Stats",
   "navChallenges": "Challenges",
-  "comingSoon": "Coming soon",
-  "challengesSoonHint": "You'll be able to set goals over several days and see how close you are.",
   "habitsToday": "Today",
   "habitsYesterday": "Yesterday",
   "habitsBackToToday": "Back to today",
@@ -619,5 +617,375 @@
   "statsTimes": "When do you finish?",
   "statsTimesEmpty": "Log a few more days to see what time you usually finish.",
   "statsPeakHour": "Peak hour",
-  "statsSlotNight": "Night"
+  "statsSlotNight": "Night",
+  "challengesEmptyHint": "Create one, then take on challenges and win medals here.",
+  "challengesActive": "Active challenges",
+  "challengesNone": "No challenges in progress. Pick a habit and how many days in a row you'll do it.",
+  "challengesSuggested": "Suggested for you",
+  "medals": "Medals",
+  "challengeHeroCaption": "{count, plural, =1{day in a row with everything done} other{days in a row with everything done}}",
+  "@challengeHeroCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeHeroNext": "{count, plural, =1{1 day to go for the medal: {goal}} other{{count} days to go for the medal: {goal}}}",
+  "@challengeHeroNext": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeHeroAgain": "{count, plural, =1{1 day to reach {goal} again} other{{count} days to reach {goal} again}}",
+  "@challengeHeroAgain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeHeroTomorrow": "You win the medal tomorrow: {goal}!",
+  "@challengeHeroTomorrow": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeLastDay": "Last day! Do it today",
+  "challengeLastWeek": "Last week!",
+  "challengeHeroMax": "You have every streak medal",
+  "challengeStartNew": "Start a challenge",
+  "challengeNew": "New challenge",
+  "challengeWhat": "What will you do?",
+  "challengePerfectDays": "Perfect days",
+  "challengePerfectDaysHint": "Do all your daily habits, every day.",
+  "challengeBusyHint": "The ones with a flag are already in a challenge.",
+  "challengeDuration": "How long?",
+  "challengeCustom": "Custom",
+  "challengeLess": "Less",
+  "challengeMore": "More",
+  "challengeWhen": "When does it start?",
+  "challengeToday": "Today",
+  "challengeTomorrow": "Tomorrow",
+  "challengeThisWeek": "This week",
+  "challengeNextWeek": "Next week",
+  "challengeEndsOn": "Ends on {date}",
+  "@challengeEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeStart": "Start challenge",
+  "challengeStarted": "Challenge started",
+  "challengeAlreadyActive": "It already has a challenge in progress",
+  "challengeTitle": "{length} challenge",
+  "@challengeTitle": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeDayOf": "Day {day} of {total}",
+  "@challengeDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeWeekOf": "Week {week} of {total}",
+  "@challengeWeekOf": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeStartsOn": "Starts on {date}",
+  "@challengeStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeLeftDays": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@challengeLeftDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeLeftWeeks": "{count, plural, =1{1 week left} other{{count} weeks left}}",
+  "@challengeLeftWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeOptions": "Challenge options",
+  "challengeAbandon": "Leave challenge",
+  "challengeAbandonTitle": "Leave the challenge?",
+  "challengeAbandonMessage": "The {name} challenge ends. Your progress and streak stay the same.",
+  "@challengeAbandonMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeFailedDay": "day {n}",
+  "@challengeFailedDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeFailedWeek": "week {n}",
+  "@challengeFailedWeek": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeFailedHabit": "Your {length} challenge with {name} stopped on {when}. Want to try again?",
+  "@challengeFailedHabit": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeFailedGlobal": "Your {length} perfect-day challenge stopped on {when}. Want to try again?",
+  "@challengeFailedGlobal": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeNotNow": "Not now",
+  "challengeRestart": "Try again",
+  "challengeHistory": "Challenge history",
+  "challengeCompleted": "Completed",
+  "challengeReached": "Reached {done}/{total}",
+  "@challengeReached": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeTag": "Challenge {day}/{total}",
+  "@challengeTag": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestKeepGoing": "{streak} with {name} so far. Going for {goal}?",
+  "@suggestKeepGoing": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestRecover": "{name} has been tough this month. Try {length} in a row.",
+  "@suggestRecover": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestPerfectDays": "{length} doing all your habits?",
+  "@suggestPerfectDays": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestFresh": "{length} in a row with {name}?",
+  "@suggestFresh": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestStart": "Start",
+  "medalLocked": "Not yet won",
+  "medalLeftLogs": "{count} to go",
+  "@medalLeftLogs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalUnlockedOn": "Won on {date}",
+  "@medalUnlockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medalStreakTitle": "{length} perfect",
+  "@medalStreakTitle": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalHabitStreakTitle": "{length} without a miss",
+  "@medalHabitStreakTitle": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalTotalTitle": "{count} logs",
+  "@medalTotalTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalFirstHabitTitle": "First habit",
+  "medalFirstPerfectDayTitle": "First perfect day",
+  "medalFirstChallengeTitle": "First challenge",
+  "medalGlobalEarned": "{length} in a row with all your habits done",
+  "@medalGlobalEarned": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalHabitEarned": "{length} in a row without missing {name}",
+  "@medalHabitEarned": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medalTotalEarned": "You reached {count} completed logs",
+  "@medalTotalEarned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalFirstHabitEarned": "You created your first habit",
+  "medalFirstPerfectDayEarned": "You did all your habits in a single day",
+  "medalFirstChallengeEarned": "You completed your first challenge",
+  "medalStreakGoal": "Do all your daily habits {length} in a row.",
+  "@medalStreakGoal": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalHabitStreakGoal": "Do the same habit {length} in a row.",
+  "@medalHabitStreakGoal": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalTotalGoal": "Reach {count} completed logs across all your habits.",
+  "@medalTotalGoal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalFirstHabitGoal": "Create your first habit.",
+  "medalFirstPerfectDayGoal": "Do all your daily habits in a single day.",
+  "medalFirstChallengeGoal": "Complete a challenge.",
+  "celebrationTitle": "You did it!",
+  "celebrationContinue": "Continue",
+  "celebrationAnother": "Start another challenge",
+  "medalsFromHistory": "{count, plural, =1{Your history unlocked 1 medal} other{Your history unlocked {count} medals}}",
+  "@medalsFromHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalsMore": "{count, plural, =1{You unlocked 1 more medal} other{You unlocked {count} more medals}}",
+  "@medalsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabHasNews": "Has news"
 }

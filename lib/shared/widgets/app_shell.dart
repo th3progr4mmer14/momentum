@@ -30,7 +30,15 @@ class AppShell extends StatelessWidget {
   final StatefulNavigationShell shell;
   final List<AppTab> tabs;
 
-  const AppShell({super.key, required this.shell, required this.tabs});
+  /// Rutas de las pestañas con un punto de novedad.
+  final Set<String> badges;
+
+  const AppShell({
+    super.key,
+    required this.shell,
+    required this.tabs,
+    this.badges = const {},
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +71,7 @@ class AppShell extends StatelessWidget {
       body: shell,
       bottomNavigationBar: _FloatingNavBar(
         tabs: tabs,
+        badges: badges,
         index: shell.currentIndex,
         // Tocar la pestaña activa la regresa a su inicio.
         onTap: (i) =>
@@ -74,11 +83,13 @@ class AppShell extends StatelessWidget {
 
 class _FloatingNavBar extends StatelessWidget {
   final List<AppTab> tabs;
+  final Set<String> badges;
   final int index;
   final ValueChanged<int> onTap;
 
   const _FloatingNavBar({
     required this.tabs,
+    required this.badges,
     required this.index,
     required this.onTap,
   });
@@ -117,6 +128,7 @@ class _FloatingNavBar extends StatelessWidget {
                             Expanded(
                               child: _NavItem(
                                 tab: tab,
+                                badge: badges.contains(tab.route),
                                 selected: i == index,
                                 onTap: () => onTap(i),
                               ),
@@ -137,11 +149,13 @@ class _FloatingNavBar extends StatelessWidget {
 
 class _NavItem extends StatelessWidget {
   final AppTab tab;
+  final bool badge;
   final bool selected;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.tab,
+    required this.badge,
     required this.selected,
     required this.onTap,
   });
@@ -171,7 +185,16 @@ class _NavItem extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(selected ? tab.selectedIcon : tab.icon, color: fg),
+                Badge(
+                  isLabelVisible: badge,
+                  smallSize: 9,
+                  backgroundColor: selected ? fg : scheme.tertiary,
+                  child: Icon(
+                    selected ? tab.selectedIcon : tab.icon,
+                    color: fg,
+                    semanticLabel: badge ? context.l10n.tabHasNews : null,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   tab.label(context.l10n),

@@ -13,6 +13,7 @@ import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../backup/presentation/providers/backup_providers.dart';
 import '../../../backup/presentation/widgets/backup_reminder_banner.dart';
+import '../../../challenges/presentation/providers/challenge_providers.dart';
 import '../../data/tables.dart';
 import '../../domain/day_completion.dart';
 import '../day_label.dart';
@@ -412,6 +413,9 @@ class _HabitTile extends ConsumerWidget {
         progress: item.progress,
         streak: streak,
         recent: item.recent,
+        challenge: ref.watch(
+          habitChallengesProvider.select((m) => m[habit.id]),
+        ),
         onTap: () => context.push(AppRoutes.habitEdit(habit.id)),
         onAction: () => _onAction(ref, ctrl),
         onActionLongPress: habit.type == HabitType.check

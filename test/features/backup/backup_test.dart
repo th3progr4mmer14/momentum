@@ -9,6 +9,7 @@ import 'package:momentum/core/database/app_database.dart';
 import 'package:momentum/features/backup/data/backup_service.dart';
 import 'package:momentum/features/backup/domain/backup_format.dart';
 import 'package:momentum/features/backup/domain/backup_reminder.dart';
+import 'package:momentum/features/challenges/data/tables.dart';
 import 'package:momentum/features/habits/data/tables.dart';
 
 void main() {
@@ -83,7 +84,30 @@ void main() {
     await dao.addProgress(agua, '2026-12-19', 3);
     await dao.addProgress(estudiar, '2026-01-05', 45);
     await dao.setValue(estudiar, '2026-01-06', 0);
+
+    // Un reto por estado y las medallas del historial.
+    final retos = db.challengesDao;
+    final day = DateTime(2026, 12, 18);
+    Future<int?> start(int? habitId, HabitPeriod period) => retos.start(
+      habitId: habitId,
+      length: 7,
+      period: period,
+      startDate: day,
+    );
+    await start(agua, HabitPeriod.daily);
+    final weekly = await start(estudiar, HabitPeriod.weekly);
+    await retos.abandon(weekly!, now: DateTime(2026, 12, 18, 7, 8, 9));
+    await start(null, HabitPeriod.daily);
+    await retos.evaluate(DateTime(2026, 12, 19), now: DateTime(2026, 12, 19));
   }
+
+  Future<List<Challenge>> challengesOf(AppDatabase db) => (db.select(
+    db.challenges,
+  )..orderBy([(c) => OrderingTerm.asc(c.id)])).get();
+
+  Future<List<Achievement>> achievementsOf(AppDatabase db) => (db.select(
+    db.achievements,
+  )..orderBy([(a) => OrderingTerm.asc(a.key)])).get();
 
   setUp(() async {
     source = AppDatabase(NativeDatabase.memory());
@@ -109,6 +133,16 @@ void main() {
       final habits = await habitsOf(target);
       expect(habits, await habitsOf(source));
       expect(await logsOf(target), await logsOf(source));
+      final challenges = await challengesOf(target);
+      expect(challenges, await challengesOf(source));
+      expect(challenges.map((c) => (c.habitId, c.status)), [
+        (1, ChallengeStatus.active),
+        (3, ChallengeStatus.abandoned),
+        (null, ChallengeStatus.active),
+      ]);
+      final medals = await achievementsOf(target);
+      expect(medals, await achievementsOf(source));
+      expect(medals.map((a) => a.key), contains('first_perfect_day'));
 
       // Ids originales (con hueco), archivado, enums y fechas.
       expect(habits.map((h) => h.id), [1, 3]);
@@ -142,7 +176,7 @@ void main() {
               as Map<String, Object?>;
 
       expect(map['app'], 'momentum');
-      expect(map['formatVersion'], 5);
+      expect(map['formatVersion'], 6);
       expect(
         DateTime.parse(map['exportedAt']! as String).toLocal(),
         DateTime(2026, 12, 20, 9, 30),
@@ -260,7 +294,7 @@ void main() {
 
     test('formatVersion desconocido', () async {
       await expectRejected(
-        edit((m) => m['formatVersion'] = 6),
+        edit((m) => m['formatVersion'] = 7),
         BackupErrorCode.unsupportedVersion,
       );
       await expectRejected(
@@ -299,6 +333,13 @@ void main() {
         (m) => firstHabit(m).remove('timeOfDay'),
         (m) => firstHabit(m)['timeOfDay'] = 'midnight',
         (m) => firstHabit(m).remove('archivedAt'),
+        (m) => m.remove('challenges'),
+        (m) => m.remove('achievements'),
+        (m) => ((m['challenges']! as List).first as Map)['status'] = 'won',
+        (m) => ((m['challenges']! as List).first as Map)['habitId'] = 99,
+        (m) => ((m['challenges']! as List).first as Map).remove('habitId'),
+        (m) => ((m['challenges']! as List).first as Map)['durationDays'] = 0,
+        (m) => ((m['achievements']! as List).first as Map)['seen'] = 1,
         (m) => ((m['logs']! as List).first as Map).remove('completedAt'),
         (m) => ((m['logs']! as List).first as Map)['completedAt'] = 'ayer',
         (m) => ((m['logs']! as List).first as Map)['completedAt'] = 8,
@@ -326,6 +367,12 @@ void main() {
         }),
         BackupErrorCode.duplicate,
       );
+      for (final list in ['challenges', 'achievements']) {
+        await expectRejected(
+          edit((m) => (m[list]! as List).add((m[list]! as List).first)),
+          BackupErrorCode.duplicate,
+        );
+      }
     });
   });
 
@@ -352,6 +399,31 @@ void main() {
     for (final l in await logsOf(source))
       l.copyWith(completedAt: const Value(null)),
   ];
+
+  test(
+    'formatVersion 5 (sin retos): las medallas llegan sin celebrar',
+    () async {
+      await seed(source);
+      await seed(target); // lo que había se reemplaza
+      final v5 =
+          (jsonDecode(await serviceFor(source).exportJson())
+                as Map<String, Object?>)
+            ..['formatVersion'] = 5
+            ..remove('challenges')
+            ..remove('achievements');
+
+      final svc = serviceFor(target);
+      await svc.importReplacing(svc.parse(jsonEncode(v5)));
+      expect(await habitsOf(target), await habitsOf(source));
+      expect(await logsOf(target), await logsOf(source));
+      expect(await challengesOf(target), isEmpty);
+      expect(await achievementsOf(target), isEmpty);
+
+      final count = await target.challengesDao.evaluate(DateTime(2026, 12, 19));
+      expect(count, greaterThan(0));
+      expect((await achievementsOf(target)).every((a) => a.seen), isTrue);
+    },
+  );
 
   test('formatVersion 4 (sin horas ni fecha de archivado)', () async {
     await seed(source);

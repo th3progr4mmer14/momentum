@@ -29,7 +29,8 @@ class BackupService {
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
-  /// Foto completa de la BD: todos los hábitos (también archivados) y logs.
+  /// Foto completa de la BD: todos los hábitos (también archivados), logs,
+  /// retos y medallas.
   Future<BackupData> snapshot() async {
     final habits = await (_db.select(
       _db.habits,
@@ -37,7 +38,19 @@ class BackupService {
     final logs = await (_db.select(
       _db.habitLogs,
     )..orderBy([(l) => OrderingTerm.asc(l.id)])).get();
-    return BackupData(exportedAt: _now(), habits: habits, logs: logs);
+    final challenges = await (_db.select(
+      _db.challenges,
+    )..orderBy([(c) => OrderingTerm.asc(c.id)])).get();
+    final achievements = await (_db.select(
+      _db.achievements,
+    )..orderBy([(a) => OrderingTerm.asc(a.key)])).get();
+    return BackupData(
+      exportedAt: _now(),
+      habits: habits,
+      logs: logs,
+      challenges: challenges,
+      achievements: achievements,
+    );
   }
 
   Future<String> exportJson() async => encodeBackup(await snapshot());
@@ -98,6 +111,8 @@ class BackupService {
   /// si algo falla a la mitad, rollback y la BD queda como estaba.
   Future<void> replaceAll(BackupData data) {
     return _db.transaction(() async {
+      await _db.delete(_db.achievements).go();
+      await _db.delete(_db.challenges).go();
       await _db.delete(_db.habitLogs).go();
       await _db.delete(_db.habits).go();
       for (final h in data.habits) {
@@ -105,6 +120,12 @@ class BackupService {
       }
       for (final l in data.logs) {
         await _db.into(_db.habitLogs).insert(l);
+      }
+      for (final c in data.challenges) {
+        await _db.into(_db.challenges).insert(c);
+      }
+      for (final a in data.achievements) {
+        await _db.into(_db.achievements).insert(a);
       }
     });
   }

@@ -7,6 +7,9 @@ import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/authentication/presentation/providers/auth_controller.dart';
 import '../../features/authentication/presentation/screens/login_screen.dart';
 import '../../features/authentication/presentation/screens/splash_screen.dart';
+import '../../features/challenges/presentation/providers/challenge_providers.dart';
+import '../../features/challenges/presentation/screens/challenges_screen.dart';
+import '../../features/challenges/presentation/widgets/celebration_host.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/devices/presentation/screens/device_form_screen.dart';
 import '../../features/devices/presentation/screens/devices_screen.dart';
@@ -27,11 +30,7 @@ import '../../features/inventario/presentation/screens/inventario_screen.dart';
 import '../../features/work_order/presentation/screens/work_order_form_screen.dart';
 import '../../features/work_order/presentation/screens/work_order_screen.dart';
 import '../../features/api_demo/presentation/screens/api_demo_screen.dart';
-import '../../features/habits/presentation/habit_style.dart';
-import '../../l10n/l10n_x.dart';
 import '../../shared/widgets/app_shell.dart';
-import '../../shared/widgets/coming_soon_screen.dart';
-import '../../shared/widgets/soon_art.dart';
 import '../config/app_modules.dart';
 import 'app_routes.dart';
 
@@ -224,7 +223,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       // pantallas internas usan el navegador raíz: tapan la barra.
       StatefulShellRoute.indexedStack(
         parentNavigatorKey: rootKey,
-        builder: (_, _, shell) => AppShell(shell: shell, tabs: _tabs),
+        builder: (_, _, shell) {
+          if (!AppModules.habits) return AppShell(shell: shell, tabs: _tabs);
+          return CelebrationHost(
+            child: Consumer(
+              builder: (_, ref, _) => AppShell(
+                shell: shell,
+                tabs: _tabs,
+                badges: {
+                  if (ref.watch(challengesBadgeProvider)) AppRoutes.challenges,
+                },
+              ),
+            ),
+          );
+        },
         branches: [
           if (AppModules.habits) ...[
             StatefulShellBranch(
@@ -263,11 +275,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(
                   path: AppRoutes.challenges,
-                  builder: (context, _) => ComingSoonScreen(
-                    title: context.l10n.navChallenges,
-                    hint: context.l10n.challengesSoonHint,
-                    illustration: const SoonArt.rings(colors: habitColors),
-                  ),
+                  builder: (_, _) => const ChallengesScreen(),
                 ),
               ],
             ),

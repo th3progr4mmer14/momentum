@@ -10,6 +10,8 @@ import 'package:momentum/core/database/database_providers.dart';
 import 'package:momentum/core/providers/providers.dart';
 import 'package:momentum/core/router/app_router.dart';
 import 'package:momentum/core/theme/app_theme.dart';
+import 'package:momentum/features/challenges/presentation/screens/challenges_screen.dart';
+import 'package:momentum/features/challenges/presentation/widgets/medal_grid.dart';
 import 'package:momentum/features/habits/data/tables.dart';
 import 'package:momentum/features/habits/presentation/widgets/habit_card.dart';
 import 'package:momentum/features/stats/presentation/screens/stats_screen.dart';
@@ -55,11 +57,10 @@ void main() {
 
     await tester.tap(find.text('Retos'));
     await settle();
-    expect(find.text('Próximamente'), findsOneWidget);
+    expect(find.text('Crear mi primer hábito'), findsOneWidget);
 
     await tester.tap(find.text('Estadísticas'));
     await settle();
-    expect(find.text('Próximamente'), findsNothing);
     expect(find.text('Crear mi primer hábito'), findsOneWidget);
 
     await tester.tap(find.text('Ajustes'));
@@ -97,6 +98,8 @@ void main() {
           ),
         );
       }
+      // Sin el aviso de "medallas con tu historial", que taparía la lista.
+      await db.challengesDao.evaluate(DateTime.now());
     });
     await tester.pumpWidget(
       ProviderScope(
@@ -161,14 +164,19 @@ void main() {
 
     await tester.tap(find.text('Retos'));
     await settle();
-    await tester.drag(
-      find.byType(SingleChildScrollView).last,
-      const Offset(0, -3000),
-    );
-    await settle();
+    for (var i = 0; i < 3; i++) {
+      await tester.drag(
+        find.descendant(
+          of: find.byType(ChallengesScreen),
+          matching: find.byType(ListView),
+        ),
+        const Offset(0, -3000),
+      );
+      await settle();
+    }
     expect(
-      tester.getBottomLeft(find.byType(SingleChildScrollView).last).dy,
-      lessThanOrEqualTo(barTop),
+      tester.getBottomLeft(find.byType(MedalGrid)).dy,
+      lessThanOrEqualTo(barTop - 16),
     );
 
     await tester.pumpWidget(const SizedBox.shrink());

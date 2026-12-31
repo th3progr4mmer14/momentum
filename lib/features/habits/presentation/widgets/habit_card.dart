@@ -9,6 +9,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_x.dart';
 import '../../../../shared/widgets/animated_check.dart';
 import '../../../../shared/widgets/progress_ring.dart';
+import '../../../challenges/domain/challenge_progress.dart';
 import '../../data/tables.dart';
 import '../../domain/format_minutes.dart';
 import '../../domain/habit_progress.dart';
@@ -149,6 +150,9 @@ class HabitCard extends StatelessWidget {
   /// Avance 0–1 de los últimos días, del más viejo al más nuevo.
   final List<double> recent;
 
+  /// Reto en curso, si tiene.
+  final ChallengeProgress? challenge;
+
   const HabitCard({
     super.key,
     required this.habit,
@@ -158,6 +162,7 @@ class HabitCard extends StatelessWidget {
     this.onActionLongPress,
     this.streak = 0,
     this.recent = const [],
+    this.challenge,
   });
 
   @override
@@ -246,22 +251,26 @@ class HabitCard extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            if (recent.isNotEmpty || streak > 0) ...[
+                            if (recent.isNotEmpty ||
+                                streak > 0 ||
+                                challenge != null) ...[
                               const SizedBox(height: 8),
-                              Row(
+                              Wrap(
+                                spacing: 12,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   if (recent.isNotEmpty)
                                     _RecentDays(days: recent, colors: c),
-                                  if (streak > 0) ...[
-                                    if (recent.isNotEmpty)
-                                      const SizedBox(width: 12),
+                                  if (streak > 0)
                                     HabitStreakBadge(
                                       streak: streak,
                                       period: habit.period,
                                       style: theme.textTheme.labelMedium
                                           ?.copyWith(color: c.text),
                                     ),
-                                  ],
+                                  if (challenge case final p?)
+                                    _ChallengeTag(progress: p, color: c.text),
                                 ],
                               ),
                             ],
@@ -286,6 +295,31 @@ class HabitCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Reto 12/30" con su banderita.
+class _ChallengeTag extends StatelessWidget {
+  final ChallengeProgress progress;
+  final Color color;
+
+  const _ChallengeTag({required this.progress, required this.color});
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(Icons.flag_rounded, size: 16, color: color),
+      const SizedBox(width: 3),
+      Flexible(
+        child: Text(
+          context.l10n.challengeTag(progress.current, progress.length),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(color: color),
+        ),
+      ),
+    ],
+  );
 }
 
 /// Campanita junto al nombre si el hábito tiene recordatorios.

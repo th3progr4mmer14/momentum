@@ -32,14 +32,14 @@ final statsHabitProvider = Provider<Habit?>((ref) {
   return habits.where((h) => h.id == id).firstOrNull;
 });
 
-final _allHabitsProvider = StreamProvider<List<Habit>>(
+final allHabitsProvider = StreamProvider<List<Habit>>(
   (ref) => ref.watch(habitsDaoProvider).watchAllHabits(),
 );
 
 /// Hábitos (también archivados) con sus registros agrupados. Solo se rehace
 /// cuando cambian los datos, no al cambiar de periodo o de filtro.
-final _statsHabitsProvider = Provider<AsyncValue<Map<int, StatsHabit>>>((ref) {
-  final habits = ref.watch(_allHabitsProvider);
+final statsHabitsProvider = Provider<AsyncValue<Map<int, StatsHabit>>>((ref) {
+  final habits = ref.watch(allHabitsProvider);
   final logs = ref.watch(habitLogsProvider);
   final index = ref.watch(habitLogsIndexProvider);
   for (final v in [habits, logs]) {
@@ -78,7 +78,7 @@ final statsReportProvider = Provider<AsyncValue<StatsReport>>((ref) {
   final habitId = ref.watch(statsHabitProvider.select((h) => h?.id));
   final today = ref.watch(todayProvider);
   return ref
-      .watch(_statsHabitsProvider)
+      .watch(statsHabitsProvider)
       .whenData(
         (habits) => StatsReport.of(
           habitId == null ? habits.values.toList() : [?habits[habitId]],

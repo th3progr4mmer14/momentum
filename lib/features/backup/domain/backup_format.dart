@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show StringCharacters;
 
 import '../../../core/database/app_database.dart';
 import '../../../shared/utils/day_key.dart';
+import '../../challenges/data/tables.dart';
 import '../../habits/data/tables.dart';
 import '../../habits/domain/reminder_times.dart';
 
@@ -18,7 +19,8 @@ const String backupAppId = 'momentum';
 /// - 3: + reminderMessage (texto o null) en cada hábito.
 /// - 4: + timeOfDay (nombre de HabitMoment) en cada hábito.
 /// - 5: + archivedAt en cada hábito y completedAt en cada log (fecha o null).
-const int backupFormatVersion = 5;
+/// - 6: + challenges y achievements.
+const int backupFormatVersion = 6;
 
 /// Por qué un archivo no se puede importar. La UI traduce cada código.
 enum BackupErrorCode {
@@ -60,11 +62,15 @@ class BackupData {
   final DateTime exportedAt;
   final List<Habit> habits;
   final List<HabitLog> logs;
+  final List<Challenge> challenges;
+  final List<Achievement> achievements;
 
   const BackupData({
     required this.exportedAt,
     required this.habits,
     required this.logs,
+    this.challenges = const [],
+    this.achievements = const [],
   });
 }
 
@@ -105,12 +111,33 @@ Map<String, Object?> _logToJson(HabitLog l) => {
   'completedAt': _isoOrNull(l.completedAt),
 };
 
+Map<String, Object?> _challengeToJson(Challenge c) => {
+  'id': c.id,
+  'habitId': c.habitId,
+  'durationDays': c.durationDays,
+  'period': c.period.name,
+  'startDate': c.startDate,
+  'status': c.status.name,
+  'endedAt': _isoOrNull(c.endedAt),
+  'reviewed': c.reviewed,
+  'createdAt': _iso(c.createdAt),
+};
+
+Map<String, Object?> _achievementToJson(Achievement a) => {
+  'key': a.key,
+  'unlockedAt': _iso(a.unlockedAt),
+  'seen': a.seen,
+  'habitName': a.habitName,
+};
+
 Map<String, Object?> backupToJson(BackupData data) => {
   'app': backupAppId,
   'formatVersion': backupFormatVersion,
   'exportedAt': _iso(data.exportedAt),
   'habits': [for (final h in data.habits) _habitToJson(h)],
   'logs': [for (final l in data.logs) _logToJson(l)],
+  'challenges': [for (final c in data.challenges) _challengeToJson(c)],
+  'achievements': [for (final a in data.achievements) _achievementToJson(a)],
 };
 
 /// JSON con sangría: el archivo es pequeño y así se puede leer a mano.
@@ -121,9 +148,9 @@ String encodeBackup(BackupData data) =>
 
 /// Migraciones de formato: cada entrada convierte un JSON de la versión
 /// [key] a la versión [key] + 1, así los respaldos viejos se siguen
-/// pudiendo importar. Para un formatVersion 6 se agrega `5: _v5ToV6`.
+/// pudiendo importar. Para un formatVersion 7 se agrega `6: _v6ToV7`.
 final Map<int, Map<String, Object?> Function(Map<String, Object?>)>
-_migrations = {1: _v1ToV2, 2: _v2ToV3, 3: _v3ToV4, 4: _v4ToV5};
+_migrations = {1: _v1ToV2, 2: _v2ToV3, 3: _v3ToV4, 4: _v4ToV5, 5: _v5ToV6};
 
 /// v1 no tenía recordatorios: todos quedan apagados y sin horas.
 Map<String, Object?> _v1ToV2(Map<String, Object?> json) => _addToHabits(
@@ -148,6 +175,15 @@ Map<String, Object?> _v4ToV5(Map<String, Object?> json) {
     'logs': _withFields(v5['logs'], {'completedAt': null}),
   };
 }
+
+/// v5 no tenía retos ni medallas. Sin la marca interna, al importar se dan en
+/// silencio las medallas que ya merece el historial.
+Map<String, Object?> _v5ToV6(Map<String, Object?> json) => {
+  ...json,
+  'formatVersion': 6,
+  'challenges': <Object?>[],
+  'achievements': <Object?>[],
+};
 
 /// Agrega [fields] a cada hábito y sube el formato a [version].
 /// Si un hábito no es un objeto se deja igual (la validación lo reporta).
@@ -264,7 +300,63 @@ BackupData decodeBackup(String source) {
     logs.add(log);
   }
 
-  return BackupData(exportedAt: exportedAt, habits: habits, logs: logs);
+  final challenges = <Challenge>[];
+  final challengeIds = <int>{};
+  for (final (i, c) in r.list('challenges').indexed) {
+    final cr = _Reader.of(c, 'challenges[$i]');
+    final challenge = Challenge(
+      id: cr.integer('id'),
+      habitId: cr.nullableInteger('habitId'),
+      durationDays: cr.integer('durationDays', min: 1),
+      period: cr.enumByName('period', HabitPeriod.values),
+      startDate: cr.day('startDate'),
+      status: cr.enumByName('status', ChallengeStatus.values),
+      endedAt: cr.nullableDateTime('endedAt'),
+      reviewed: cr.boolean('reviewed'),
+      createdAt: cr.dateTime('createdAt'),
+    );
+    final habitId = challenge.habitId;
+    if (habitId != null && !habitIds.contains(habitId)) {
+      throw BackupFormatException(
+        BackupErrorCode.invalidField,
+        'challenges[$i].habitId=$habitId',
+      );
+    }
+    if (!challengeIds.add(challenge.id)) {
+      throw BackupFormatException(
+        BackupErrorCode.duplicate,
+        'challenges[$i].id',
+      );
+    }
+    challenges.add(challenge);
+  }
+
+  final achievements = <Achievement>[];
+  final achievementKeys = <String>{};
+  for (final (i, a) in r.list('achievements').indexed) {
+    final ar = _Reader.of(a, 'achievements[$i]');
+    final achievement = Achievement(
+      key: ar.string('key', minLength: 1),
+      unlockedAt: ar.dateTime('unlockedAt'),
+      seen: ar.boolean('seen'),
+      habitName: ar.nullableString('habitName'),
+    );
+    if (!achievementKeys.add(achievement.key)) {
+      throw BackupFormatException(
+        BackupErrorCode.duplicate,
+        'achievements[$i].key',
+      );
+    }
+    achievements.add(achievement);
+  }
+
+  return BackupData(
+    exportedAt: exportedAt,
+    habits: habits,
+    logs: logs,
+    challenges: challenges,
+    achievements: achievements,
+  );
 }
 
 /// Lector con validación de tipos que reporta la ruta del campo que falla.
@@ -290,6 +382,12 @@ class _Reader {
     final v = _map[key];
     if (v is! int || (min != null && v < min)) _fail(key);
     return v;
+  }
+
+  /// Entero o null (la clave debe existir).
+  int? nullableInteger(String key) {
+    if (!_map.containsKey(key)) _fail(key);
+    return _map[key] == null ? null : integer(key);
   }
 
   bool boolean(String key) {

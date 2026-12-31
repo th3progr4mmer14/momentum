@@ -567,8 +567,6 @@
   "settingsHabitRemindersDesc": "Apágalo para pausar todos los recordatorios sin perder sus horas",
   "navStats": "Estadísticas",
   "navChallenges": "Retos",
-  "comingSoon": "Próximamente",
-  "challengesSoonHint": "Aquí podrás ponerte metas por varios días y ver cuánto te falta para lograrlas.",
   "habitsToday": "Hoy",
   "habitsYesterday": "Ayer",
   "habitsBackToToday": "Volver a hoy",
@@ -763,5 +761,375 @@
   "statsTimes": "¿A qué hora cumples?",
   "statsTimesEmpty": "Registra unos días más y aquí verás a qué hora sueles cumplir.",
   "statsPeakHour": "Hora pico",
-  "statsSlotNight": "Madrugada"
+  "statsSlotNight": "Madrugada",
+  "challengesEmptyHint": "Crea uno y aquí podrás ponerte retos y ganar medallas.",
+  "challengesActive": "Retos activos",
+  "challengesNone": "No tienes retos en curso. Elige un hábito y cuántos días seguidos lo vas a cumplir.",
+  "challengesSuggested": "Sugeridos para ti",
+  "medals": "Medallas",
+  "challengeHeroCaption": "{count, plural, =1{día seguido con todo cumplido} other{días seguidos con todo cumplido}}",
+  "@challengeHeroCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeHeroNext": "{count, plural, =1{Te falta 1 día para la medalla de {goal}} other{Te faltan {count} días para la medalla de {goal}}}",
+  "@challengeHeroNext": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeHeroAgain": "{count, plural, =1{Te falta 1 día para volver a llegar a {goal}} other{Te faltan {count} días para volver a llegar a {goal}}}",
+  "@challengeHeroAgain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeHeroTomorrow": "¡Mañana ganas la medalla de {goal}!",
+  "@challengeHeroTomorrow": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeLastDay": "¡Último día! Cúmplelo hoy",
+  "challengeLastWeek": "¡Última semana!",
+  "challengeHeroMax": "Tienes todas las medallas de racha",
+  "challengeStartNew": "Empezar un reto",
+  "challengeNew": "Nuevo reto",
+  "challengeWhat": "¿Qué vas a cumplir?",
+  "challengePerfectDays": "Días perfectos",
+  "challengePerfectDaysHint": "Cumple todos tus hábitos diarios, cada día.",
+  "challengeBusyHint": "Los que tienen bandera ya están en un reto.",
+  "challengeDuration": "¿Cuánto dura?",
+  "challengeCustom": "Otra",
+  "challengeLess": "Menos",
+  "challengeMore": "Más",
+  "challengeWhen": "¿Cuándo empieza?",
+  "challengeToday": "Hoy",
+  "challengeTomorrow": "Mañana",
+  "challengeThisWeek": "Esta semana",
+  "challengeNextWeek": "La próxima",
+  "challengeEndsOn": "Termina el {date}",
+  "@challengeEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeStart": "Empezar reto",
+  "challengeStarted": "Reto en marcha",
+  "challengeAlreadyActive": "Ya tiene un reto en curso",
+  "challengeTitle": "Reto de {length}",
+  "@challengeTitle": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeDayOf": "Día {day} de {total}",
+  "@challengeDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeWeekOf": "Semana {week} de {total}",
+  "@challengeWeekOf": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeStartsOn": "Empieza el {date}",
+  "@challengeStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeLeftDays": "{count, plural, =1{Falta 1 día} other{Faltan {count} días}}",
+  "@challengeLeftDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeLeftWeeks": "{count, plural, =1{Falta 1 semana} other{Faltan {count} semanas}}",
+  "@challengeLeftWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeOptions": "Opciones del reto",
+  "challengeAbandon": "Abandonar reto",
+  "challengeAbandonTitle": "¿Abandonar el reto?",
+  "challengeAbandonMessage": "Se cierra el reto de {name}. Tus registros y tu racha no cambian.",
+  "@challengeAbandonMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeFailedDay": "el día {n}",
+  "@challengeFailedDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeFailedWeek": "la semana {n}",
+  "@challengeFailedWeek": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeFailedHabit": "Tu reto de {length} con {name} se cortó en {when}. ¿Lo intentas de nuevo?",
+  "@challengeFailedHabit": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeFailedGlobal": "Tu reto de {length} perfectos se cortó en {when}. ¿Lo intentas de nuevo?",
+  "@challengeFailedGlobal": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeNotNow": "Ahora no",
+  "challengeRestart": "Intentar de nuevo",
+  "challengeHistory": "Historial de retos",
+  "challengeCompleted": "Completado",
+  "challengeReached": "Llegaste a {done}/{total}",
+  "@challengeReached": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeTag": "Reto {day}/{total}",
+  "@challengeTag": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestKeepGoing": "Llevas {streak} con {name}, ¿vas por {goal}?",
+  "@suggestKeepGoing": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestRecover": "{name} se te ha resistido este mes. Prueba {length} seguidos.",
+  "@suggestRecover": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestPerfectDays": "¿{length} cumpliendo todos tus hábitos?",
+  "@suggestPerfectDays": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestFresh": "¿{length} seguidos con {name}?",
+  "@suggestFresh": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestStart": "Empezar",
+  "medalLocked": "Por ganar",
+  "medalLeftLogs": "{count, plural, =1{Falta 1} other{Faltan {count}}}",
+  "@medalLeftLogs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalUnlockedOn": "Ganada el {date}",
+  "@medalUnlockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medalStreakTitle": "{length} perfectos",
+  "@medalStreakTitle": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalHabitStreakTitle": "{length} sin fallar",
+  "@medalHabitStreakTitle": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalTotalTitle": "{count} registros",
+  "@medalTotalTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalFirstHabitTitle": "Primer hábito",
+  "medalFirstPerfectDayTitle": "Primer día perfecto",
+  "medalFirstChallengeTitle": "Primer reto",
+  "medalGlobalEarned": "{length} seguidos con todos tus hábitos cumplidos",
+  "@medalGlobalEarned": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalHabitEarned": "{length} seguidos sin fallar {name}",
+  "@medalHabitEarned": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medalTotalEarned": "Llegaste a {count} registros cumplidos",
+  "@medalTotalEarned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalFirstHabitEarned": "Creaste tu primer hábito",
+  "medalFirstPerfectDayEarned": "Cumpliste todos tus hábitos en un mismo día",
+  "medalFirstChallengeEarned": "Completaste tu primer reto",
+  "medalStreakGoal": "Cumple todos tus hábitos diarios {length} seguidos.",
+  "@medalStreakGoal": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalHabitStreakGoal": "Cumple un mismo hábito {length} seguidos.",
+  "@medalHabitStreakGoal": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "medalTotalGoal": "Llega a {count} registros cumplidos, entre todos tus hábitos.",
+  "@medalTotalGoal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalFirstHabitGoal": "Crea tu primer hábito.",
+  "medalFirstPerfectDayGoal": "Cumple todos tus hábitos diarios en un mismo día.",
+  "medalFirstChallengeGoal": "Completa un reto.",
+  "celebrationTitle": "¡Lo lograste!",
+  "celebrationContinue": "Seguir",
+  "celebrationAnother": "Empezar otro reto",
+  "medalsFromHistory": "{count, plural, =1{Desbloqueaste 1 medalla con tu historial} other{Desbloqueaste {count} medallas con tu historial}}",
+  "@medalsFromHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medalsMore": "{count, plural, =1{Desbloqueaste 1 medalla más} other{Desbloqueaste {count} medallas más}}",
+  "@medalsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabHasNews": "Con novedades"
 }
