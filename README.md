@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔥 Momentum
+#  Momentum
 
 **App de hábitos para iPhone hecha en Flutter: rachas, heatmap anual tipo GitHub, retos con medallas, temporizador y widgets.**
 
@@ -17,7 +17,7 @@ Todo vive en el teléfono: sin cuenta, sin servidor y sin internet.
 
 ---
 
-## 📸 Capturas
+##  Capturas
 
 <table>
   <tr>
@@ -44,7 +44,7 @@ Todo vive en el teléfono: sin cuenta, sin servidor y sin internet.
 
 ---
 
-## ✨ Funciones
+##  Funciones
 
 **Hábitos**
 - Tres tipos: **Sí/No**, **contador** (8 vasos, 20 páginas) y **tiempo** (metas en horas y minutos).
@@ -53,25 +53,25 @@ Todo vive en el teléfono: sin cuenta, sin servidor y sin internet.
 - Tira de la semana para **registrar días pasados** que se te olvidaron.
 
 **Constancia**
-- 🔥 Rachas por hábito y racha global de días perfectos.
+-  Rachas por hábito y racha global de días perfectos.
 - Heatmap anual tipo GitHub, dibujado con un solo `CustomPainter`.
 - Estadísticas: % de cumplimiento contra el periodo anterior, patrón por día de la semana y a qué hora sueles cumplir.
 
 **Motivación**
-- 🏆 Retos de 7 a 90 días (o personalizados) y sugerencias según tu historial.
+-  Retos de 7 a 90 días (o personalizados) y sugerencias según tu historial.
 - Medallas dibujadas a mano con `CustomPainter`, con celebración, confeti y haptics.
 - Las medallas que ya te ganaste se calculan de forma retroactiva, sin lanzarte diez celebraciones de golpe.
 
 **Herramientas**
-- ⏱️ Temporizador con cuenta regresiva o cronómetro, que **sigue funcionando aunque cierres la app**.
-- 🔔 Recordatorios locales por hábito que **se callan solos cuando ya cumpliste**.
-- 📱 Widgets de pantalla de inicio en tres tamaños (WidgetKit + SwiftUI).
-- 💾 Respaldo en JSON que se exporta e importa desde Archivos / iCloud Drive.
+-  Temporizador con cuenta regresiva o cronómetro, que **sigue funcionando aunque cierres la app**.
+-  Recordatorios locales por hábito que **se callan solos cuando ya cumpliste**.
+-  Widgets de pantalla de inicio en tres tamaños (WidgetKit + SwiftUI).
+-  Respaldo en JSON que se exporta e importa desde Archivos / iCloud Drive.
 - Tema oscuro y claro, en español e inglés.
 
 ---
 
-## 🛠️ Stack
+##  Stack
 
 | Capa | Tecnología |
 |---|---|
@@ -87,7 +87,7 @@ Todo vive en el teléfono: sin cuenta, sin servidor y sin internet.
 
 ---
 
-## 🧠 Decisiones técnicas
+##  Decisiones técnicas
 
 Las partes que más trabajo dieron y cómo se resolvieron:
 
@@ -101,7 +101,7 @@ Las partes que más trabajo dieron y cómo se resolvieron:
 
 ---
 
-## ✅ Calidad
+##  Calidad
 
 - **264 tests**: lógica de dominio (rachas, progreso, retos, estadísticas, temporizador), migraciones, respaldo e importación, y pantallas.
 - `flutter analyze` sin errores ni warnings.
@@ -113,7 +113,7 @@ flutter analyze
 
 ---
 
-## 🚀 Correrlo
+##  Correrlo
 
 Requisitos: Flutter 3.50+, Xcode 27+ y CocoaPods.
 
@@ -137,7 +137,7 @@ La primera vez, en el iPhone: **Ajustes → General → VPN y gestión de dispos
 
 ---
 
-## 📁 Estructura
+##  Estructura
 
 Arquitectura *feature-first*: cada feature tiene sus capas `data/`, `domain/` y `presentation/`.
 
@@ -162,8 +162,8 @@ El proyecto nació de mi plantilla base [`flutter-starter`](https://github.com/t
 
 ---
 
-## 👤 Autor
+##  Autor
 
-**Eduardo Suárez Mollinedo (Molli)**, desarrollador full-stack (Flutter + Java/Spring Boot).
+**Eduardo Suárez Mollinedo **, desarrollador jr full-stack (Flutter + Java/Spring Boot).
 
 [GitHub @th3progr4mmer14](https://github.com/th3progr4mmer14)
