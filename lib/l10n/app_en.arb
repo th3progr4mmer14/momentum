@@ -424,7 +424,6 @@
   "navStats": "Stats",
   "navChallenges": "Challenges",
   "comingSoon": "Coming soon",
-  "statsSoonHint": "Trends and comparisons between your habits will live here. Your year in review is ready now.",
   "challengesSoonHint": "You'll be able to set goals over several days and see how close you are.",
   "habitsToday": "Today",
   "habitsYesterday": "Yesterday",
@@ -536,5 +535,89 @@
   },
   "habitLook": "Icon and color",
   "habitGoalSection": "Type and goal",
-  "settingsPreferences": "Preferences"
+  "settingsPreferences": "Preferences",
+  "statsAll": "All",
+  "statsPeriodDays": "{count} days",
+  "@statsPeriodDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsPeriodQuarter": "3 months",
+  "statsPeriodYear": "This year",
+  "statsEmptyHint": "Create one to see your completion, streaks and best days here.",
+  "statsNoData": "No data in this period yet.",
+  "statsCompletion": "Completion",
+  "statsPrevious": "Previous period: {percent}%",
+  "@statsPrevious": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsNoPrevious": "No data from the previous period",
+  "statsDeltaSame": "Same",
+  "statsDeltaUp": "Up {points}% from the previous period",
+  "@statsDeltaUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDeltaDown": "Down {points}% from the previous period",
+  "@statsDeltaDown": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDone": "{count} completed",
+  "@statsDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMissed": "{count} missed",
+  "@statsMissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStreak": "Streak",
+  "statsStreakLeftDays": "{count, plural, =1{1 day to go to your record} other{{count} days to go to your record}}",
+  "@statsStreakLeftDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStreakLeftWeeks": "{count, plural, =1{1 week to go to your record} other{{count} weeks to go to your record}}",
+  "@statsStreakLeftWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStreakRecord": "This is your best streak",
+  "statsStreakNone": "Reach your first goal to start a streak",
+  "statsStreakGlobalHint": "Counts days with all your daily habits done.",
+  "statsWeekdays": "Weekly pattern",
+  "statsWeekdaysDailyOnly": "This habit is weekly. The daily pattern only uses daily habits.",
+  "statsBestDays": "Best days",
+  "statsHardestDay": "Hardest day",
+  "statsTimes": "When do you finish?",
+  "statsTimesEmpty": "Log a few more days to see what time you usually finish.",
+  "statsPeakHour": "Peak hour",
+  "statsSlotNight": "Night"
 }

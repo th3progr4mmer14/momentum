@@ -15,19 +15,19 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  for (final from in [1, 2, 3]) {
+  for (final from in [1, 2, 3, 4]) {
     test(
-      'v$from -> v4: el esquema migrado es igual al de una BD nueva',
+      'v$from -> v5: el esquema migrado es igual al de una BD nueva',
       () async {
         final connection = await verifier.startAt(from);
         final db = AppDatabase(connection);
-        await verifier.migrateAndValidate(db, 4);
+        await verifier.migrateAndValidate(db, 5);
         await db.close();
       },
     );
   }
 
-  test('v2 -> v4: conserva los recordatorios, sin mensaje propio', () async {
+  test('v2 -> v5: conserva los recordatorios, sin mensaje propio', () async {
     final schema = await verifier.schemaAt(2);
     schema.rawDatabase.execute(
       "INSERT INTO habits (id, name, color, icon, type, target, unit, period, "
@@ -41,7 +41,7 @@ void main() {
     );
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
 
     final habit = await db.select(db.habits).getSingle();
     expect(habit.name, 'Agua');
@@ -52,7 +52,7 @@ void main() {
     await db.close();
   });
 
-  test('v1 -> v4: los hábitos existentes quedan sin recordatorios', () async {
+  test('v1 -> v5: los hábitos existentes quedan sin recordatorios', () async {
     final schema = await verifier.schemaAt(1);
     // Datos tal como los dejaba la v1 (created_at en segundos Unix).
     schema.rawDatabase.execute(
@@ -67,7 +67,7 @@ void main() {
     );
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
 
     final habits = await db.select(db.habits).get();
     expect(habits.map((h) => h.name), ['Agua', 'Gym']);
@@ -83,7 +83,7 @@ void main() {
     await db.close();
   });
 
-  test('v3 -> v4: "cualquier hora" por defecto, lo demás igual', () async {
+  test('v3 -> v5: "cualquier hora" por defecto, lo demás igual', () async {
     final schema = await verifier.schemaAt(3);
     schema.rawDatabase.execute(
       "INSERT INTO habits (id, name, color, icon, type, target, unit, period, "
@@ -97,13 +97,44 @@ void main() {
     );
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
 
     final habit = await db.select(db.habits).getSingle();
     expect(habit.timeOfDay, HabitMoment.anyTime);
     expect(habit.reminderMessage, 'Agua, papu');
     expect(habit.reminderTimes, '["08:00"]');
     expect((await db.select(db.habitLogs).getSingle()).value, 5);
+    await db.close();
+  });
+
+  test('v4 -> v5: registros sin hora, archivados sin fecha', () async {
+    final schema = await verifier.schemaAt(4);
+    schema.rawDatabase.execute(
+      "INSERT INTO habits (id, name, color, icon, type, target, unit, period, "
+      "sort_order, archived, created_at, time_of_day) VALUES "
+      "(1, 'Agua', 1, 'water', 'count', 8, 'vasos', 'daily', 0, 0, "
+      "1767225600, 'morning'), "
+      "(2, 'Gym', 2, 'gym', 'check', 3, NULL, 'weekly', 1, 1, 1767225600, "
+      "'anyTime')",
+    );
+    schema.rawDatabase.execute(
+      "INSERT INTO habit_logs (id, habit_id, day, value) VALUES "
+      "(1, 1, '2026-12-19', 8), (2, 2, '2026-12-19', 1)",
+    );
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 5);
+
+    final habits = await db.select(db.habits).get();
+    expect(habits.map((h) => h.timeOfDay), [
+      HabitMoment.morning,
+      HabitMoment.anyTime,
+    ]);
+    expect(habits.map((h) => h.archived), [false, true]);
+    expect(habits.map((h) => h.archivedAt), [null, null]);
+    final logs = await db.select(db.habitLogs).get();
+    expect(logs.map((l) => l.value), [8, 1]);
+    expect(logs.map((l) => l.completedAt), [null, null]);
     await db.close();
   });
 }

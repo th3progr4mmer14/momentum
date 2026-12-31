@@ -19,17 +19,20 @@ Map<int, DayValues> groupLogsByHabit(List<HabitLog> logs) {
   return map;
 }
 
-/// Todos los logs, con UNA sola consulta por rango, agrupados por hábito.
+/// Todos los logs, con UNA sola consulta por rango.
 ///
 /// Se pide toda la historia y no solo el año porque las rachas pueden cruzar
 /// el 1 de enero y "mejor racha" es de siempre. Son pocas filas (una por
-/// hábito por día) y de aquí salen rachas, % del año y heatmaps de cualquier
-/// año sin volver a consultar.
-final habitLogsIndexProvider = StreamProvider<Map<int, DayValues>>(
-  (ref) => ref
-      .watch(habitsDaoProvider)
-      .watchLogsBetween(_firstDayKey, _lastDayKey)
-      .map(groupLogsByHabit),
+/// hábito por día) y de aquí salen rachas, heatmaps y las estadísticas de
+/// cualquier periodo sin volver a consultar.
+final habitLogsProvider = StreamProvider<List<HabitLog>>(
+  (ref) =>
+      ref.watch(habitsDaoProvider).watchLogsBetween(_firstDayKey, _lastDayKey),
+);
+
+/// Los mismos logs, agrupados por hábito.
+final habitLogsIndexProvider = Provider<AsyncValue<Map<int, DayValues>>>(
+  (ref) => ref.watch(habitLogsProvider).whenData(groupLogsByHabit),
 );
 
 HabitStats statsForHabit(Habit h, DayValues? logs, DateTime today) =>

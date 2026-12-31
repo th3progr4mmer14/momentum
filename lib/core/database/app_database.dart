@@ -13,7 +13,7 @@ class AppDatabase extends _$AppDatabase {
     : super(e ?? driftDatabase(name: 'momentum_db'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -32,6 +32,12 @@ class AppDatabase extends _$AppDatabase {
       // v3 -> v4: momento del día (los existentes: "cualquier hora").
       if (from < 4) {
         await m.addColumn(habits, habits.timeOfDay);
+      }
+      // v4 -> v5: hora en que se cumplió la meta y fecha de archivado
+      // (null en lo que ya existía).
+      if (from < 5) {
+        await m.addColumn(habitLogs, habitLogs.completedAt);
+        await m.addColumn(habits, habits.archivedAt);
       }
     },
     beforeOpen: (details) async {

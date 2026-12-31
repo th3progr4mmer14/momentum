@@ -72,9 +72,14 @@ void main() {
         createdAt: Value(DateTime(2025, 11, 30, 23, 59, 59)),
       ),
     );
-    await dao.archiveHabit(estudiar);
+    await dao.archiveHabit(estudiar, now: DateTime(2026, 6, 7, 8, 9, 10));
     await dao.deleteHabit(borrar); // deja un hueco en los ids
-    await dao.addProgress(agua, '2026-12-18', 8);
+    await dao.addProgress(
+      agua,
+      '2026-12-18',
+      8,
+      now: DateTime(2026, 12, 18, 21, 5, 30),
+    );
     await dao.addProgress(agua, '2026-12-19', 3);
     await dao.addProgress(estudiar, '2026-01-05', 45);
     await dao.setValue(estudiar, '2026-01-06', 0);
@@ -119,6 +124,11 @@ void main() {
       expect(habits.last.reminderMessage, isNull);
       expect(habits.first.timeOfDay, HabitMoment.evening);
       expect(habits.last.timeOfDay, HabitMoment.anyTime);
+      expect(habits.first.archivedAt, isNull);
+      expect(habits.last.archivedAt, DateTime(2026, 6, 7, 8, 9, 10));
+      final logs = await logsOf(target);
+      expect(logs[0].completedAt, DateTime(2026, 12, 18, 21, 5, 30));
+      expect(logs[1].completedAt, isNull);
 
       // Los logs siguen apuntando a sus hábitos (y el cascade sigue vivo).
       await target.habitsDao.deleteHabit(3);
@@ -132,7 +142,7 @@ void main() {
               as Map<String, Object?>;
 
       expect(map['app'], 'momentum');
-      expect(map['formatVersion'], 4);
+      expect(map['formatVersion'], 5);
       expect(
         DateTime.parse(map['exportedAt']! as String).toLocal(),
         DateTime(2026, 12, 20, 9, 30),
@@ -158,7 +168,18 @@ void main() {
         'habitId': 1,
         'day': '2026-12-18',
         'value': 8,
+        'completedAt': DateTime(
+          2026,
+          12,
+          18,
+          21,
+          5,
+          30,
+        ).toUtc().toIso8601String(),
       });
+      expect(logs[1], containsPair('completedAt', null));
+      expect(habits.first, containsPair('archivedAt', null));
+      expect(habits.last['archivedAt'], endsWith('Z'));
     });
 
     test('importar reemplaza todo (no mezcla)', () async {
@@ -239,7 +260,7 @@ void main() {
 
     test('formatVersion desconocido', () async {
       await expectRejected(
-        edit((m) => m['formatVersion'] = 5),
+        edit((m) => m['formatVersion'] = 6),
         BackupErrorCode.unsupportedVersion,
       );
       await expectRejected(
@@ -277,6 +298,10 @@ void main() {
         (m) => firstHabit(m).remove('reminderMessage'),
         (m) => firstHabit(m).remove('timeOfDay'),
         (m) => firstHabit(m)['timeOfDay'] = 'midnight',
+        (m) => firstHabit(m).remove('archivedAt'),
+        (m) => ((m['logs']! as List).first as Map).remove('completedAt'),
+        (m) => ((m['logs']! as List).first as Map)['completedAt'] = 'ayer',
+        (m) => ((m['logs']! as List).first as Map)['completedAt'] = 8,
         (m) => firstHabit(m)['reminderTimes'] = ['8:00'],
         (m) => firstHabit(m)['reminderTimes'] = ['25:00'],
         (m) => firstHabit(m)['reminderTimes'] = ['08:00', '08:00'],
@@ -316,6 +341,44 @@ void main() {
     expect((await habitsOf(target)).first.reminderMessage, message);
   });
 
+  /// Los logs como los escribían las versiones anteriores a la 5.
+  List<Map<String, Object?>> oldLogs(Map<String, Object?> json) => [
+    for (final l in (json['logs']! as List).cast<Map<String, Object?>>())
+      {...l}..remove('completedAt'),
+  ];
+
+  /// Lo que queda al importarlos: los mismos logs, sin hora.
+  Future<List<HabitLog>> untimedLogs() async => [
+    for (final l in await logsOf(source))
+      l.copyWith(completedAt: const Value(null)),
+  ];
+
+  test('formatVersion 4 (sin horas ni fecha de archivado)', () async {
+    await seed(source);
+    final latest =
+        jsonDecode(await serviceFor(source).exportJson())
+            as Map<String, Object?>;
+    final v4 = {
+      ...latest,
+      'formatVersion': 4,
+      'habits': [
+        for (final h
+            in (latest['habits']! as List).cast<Map<String, Object?>>())
+          {...h}..remove('archivedAt'),
+      ],
+      'logs': oldLogs(latest),
+    };
+
+    final svc = serviceFor(target);
+    await svc.importReplacing(svc.parse(jsonEncode(v4)));
+
+    expect(await habitsOf(target), [
+      for (final h in await habitsOf(source))
+        h.copyWith(archivedAt: const Value(null)),
+    ]);
+    expect(await logsOf(target), await untimedLogs());
+  });
+
   test(
     'formatVersion 3 (sin momento del día): queda "cualquier hora"',
     () async {
@@ -326,10 +389,13 @@ void main() {
       final v3 = {
         ...latest,
         'formatVersion': 3,
+        'logs': oldLogs(latest),
         'habits': [
           for (final h
               in (latest['habits']! as List).cast<Map<String, Object?>>())
-            {...h}..remove('timeOfDay'),
+            {...h}
+              ..remove('timeOfDay')
+              ..remove('archivedAt'),
         ],
       };
 
@@ -338,9 +404,12 @@ void main() {
 
       expect(await habitsOf(target), [
         for (final h in await habitsOf(source))
-          h.copyWith(timeOfDay: HabitMoment.anyTime),
+          h.copyWith(
+            timeOfDay: HabitMoment.anyTime,
+            archivedAt: const Value(null),
+          ),
       ]);
-      expect(await logsOf(target), await logsOf(source));
+      expect(await logsOf(target), await untimedLogs());
     },
   );
 
@@ -352,12 +421,14 @@ void main() {
     final v2 = {
       ...latest,
       'formatVersion': 2,
+      'logs': oldLogs(latest),
       'habits': [
         for (final h
             in (latest['habits']! as List).cast<Map<String, Object?>>())
           {...h}
             ..remove('reminderMessage')
-            ..remove('timeOfDay'),
+            ..remove('timeOfDay')
+            ..remove('archivedAt'),
       ],
     };
 
@@ -369,9 +440,10 @@ void main() {
         h.copyWith(
           reminderMessage: const Value(null),
           timeOfDay: HabitMoment.anyTime,
+          archivedAt: const Value(null),
         ),
     ]);
-    expect(await logsOf(target), await logsOf(source));
+    expect(await logsOf(target), await untimedLogs());
   });
 
   group('formatVersion 1 (sin recordatorios)', () {
@@ -384,6 +456,7 @@ void main() {
       final v1 = {
         ...latest,
         'formatVersion': 1,
+        'logs': oldLogs(latest),
         'habits': [
           for (final h
               in (latest['habits']! as List).cast<Map<String, Object?>>())
@@ -391,7 +464,8 @@ void main() {
               ..remove('reminderEnabled')
               ..remove('reminderTimes')
               ..remove('reminderMessage')
-              ..remove('timeOfDay'),
+              ..remove('timeOfDay')
+              ..remove('archivedAt'),
         ],
       };
 
@@ -410,9 +484,10 @@ void main() {
             reminderTimes: '[]',
             reminderMessage: const Value(null),
             timeOfDay: HabitMoment.anyTime,
+            archivedAt: const Value(null),
           ),
       ]);
-      expect(await logsOf(target), await logsOf(source));
+      expect(await logsOf(target), await untimedLogs());
     });
 
     test('un v1 dañado se sigue rechazando con un error claro', () async {

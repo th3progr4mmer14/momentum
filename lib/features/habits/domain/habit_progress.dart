@@ -26,6 +26,15 @@ int effectiveTarget(HabitType type, HabitPeriod period, int target) {
   return target < 1 ? 1 : target;
 }
 
+/// Meta de UN día: la del hábito si es diario. Los semanales no tienen meta
+/// diaria: en Sí/No es marcar el día, y en contador / tiempo, la parte que
+/// toca por día (meta / 7, hacia arriba).
+int dayGoal(HabitType type, HabitPeriod period, int target) {
+  final goal = effectiveTarget(type, period, target);
+  if (period == HabitPeriod.daily) return goal;
+  return type == HabitType.check ? 1 : (goal / 7).ceil();
+}
+
 /// Progreso de un hábito en su periodo (hoy o la semana actual).
 class HabitProgress {
   final HabitType type;

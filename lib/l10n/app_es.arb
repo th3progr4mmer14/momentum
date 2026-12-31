@@ -568,7 +568,6 @@
   "navStats": "Estadísticas",
   "navChallenges": "Retos",
   "comingSoon": "Próximamente",
-  "statsSoonHint": "Aquí verás tendencias y comparaciones entre tus hábitos. Tu resumen del año ya está listo.",
   "challengesSoonHint": "Aquí podrás ponerte metas por varios días y ver cuánto te falta para lograrlas.",
   "habitsToday": "Hoy",
   "habitsYesterday": "Ayer",
@@ -680,5 +679,89 @@
   },
   "habitLook": "Icono y color",
   "habitGoalSection": "Tipo y meta",
-  "settingsPreferences": "Preferencias"
+  "settingsPreferences": "Preferencias",
+  "statsAll": "Todos",
+  "statsPeriodDays": "{count} días",
+  "@statsPeriodDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsPeriodQuarter": "3 meses",
+  "statsPeriodYear": "Este año",
+  "statsEmptyHint": "Crea uno y aquí verás tu cumplimiento, tus rachas y tus mejores días.",
+  "statsNoData": "Todavía no hay datos en este periodo.",
+  "statsCompletion": "Cumplimiento",
+  "statsPrevious": "Periodo anterior: {percent}%",
+  "@statsPrevious": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsNoPrevious": "Sin datos del periodo anterior",
+  "statsDeltaSame": "Igual",
+  "statsDeltaUp": "Subió {points}% contra el periodo anterior",
+  "@statsDeltaUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDeltaDown": "Bajó {points}% contra el periodo anterior",
+  "@statsDeltaDown": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDone": "{count, plural, =1{1 cumplida} other{{count} cumplidas}}",
+  "@statsDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMissed": "{count, plural, =1{1 no cumplida} other{{count} no cumplidas}}",
+  "@statsMissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStreak": "Racha",
+  "statsStreakLeftDays": "{count, plural, =1{Te falta 1 día para tu récord} other{Te faltan {count} días para tu récord}}",
+  "@statsStreakLeftDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStreakLeftWeeks": "{count, plural, =1{Te falta 1 semana para tu récord} other{Te faltan {count} semanas para tu récord}}",
+  "@statsStreakLeftWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStreakRecord": "Estás en tu mejor racha",
+  "statsStreakNone": "Cumple tu primera meta para empezar una racha",
+  "statsStreakGlobalHint": "Cuenta los días con todos tus hábitos diarios cumplidos.",
+  "statsWeekdays": "Patrón semanal",
+  "statsWeekdaysDailyOnly": "Este hábito es semanal. El patrón por día solo se calcula con hábitos diarios.",
+  "statsBestDays": "Mejores días",
+  "statsHardestDay": "Día más difícil",
+  "statsTimes": "¿A qué hora cumples?",
+  "statsTimesEmpty": "Registra unos días más y aquí verás a qué hora sueles cumplir.",
+  "statsPeakHour": "Hora pico",
+  "statsSlotNight": "Madrugada"
 }

@@ -12,7 +12,9 @@ import 'package:momentum/core/router/app_router.dart';
 import 'package:momentum/core/theme/app_theme.dart';
 import 'package:momentum/features/habits/data/tables.dart';
 import 'package:momentum/features/habits/presentation/widgets/habit_card.dart';
+import 'package:momentum/features/stats/presentation/screens/stats_screen.dart';
 import 'package:momentum/l10n/app_localizations.dart';
+import 'package:momentum/shared/widgets/section_card.dart';
 
 void main() {
   testWidgets('las 4 pestañas abren su pantalla y no hay Drawer', (
@@ -57,13 +59,8 @@ void main() {
 
     await tester.tap(find.text('Estadísticas'));
     await settle();
-    expect(find.text('Próximamente'), findsOneWidget);
-    // El resumen del año sigue a un toque.
-    await tester.tap(find.text('Resumen del año'));
-    await settle();
-    expect(find.text('Retos'), findsNothing); // tapa la barra
-    await tester.tap(find.byType(BackButton));
-    await settle();
+    expect(find.text('Próximamente'), findsNothing);
+    expect(find.text('Crear mi primer hábito'), findsOneWidget);
 
     await tester.tap(find.text('Ajustes'));
     await settle();
@@ -143,20 +140,36 @@ void main() {
       lessThan(barTop),
     );
 
-    for (final tab in ['Estadísticas', 'Retos']) {
-      await tester.tap(find.text(tab));
-      await settle();
+    await tester.tap(find.text('Estadísticas'));
+    await settle();
+    // Varias veces: la lista crece conforme construye las gráficas.
+    for (var i = 0; i < 4; i++) {
       await tester.drag(
-        find.byType(SingleChildScrollView).last,
+        find.descendant(
+          of: find.byType(StatsScreen),
+          matching: find.byType(ListView),
+        ),
         const Offset(0, -3000),
       );
       await settle();
-      expect(
-        tester.getBottomLeft(find.byType(SingleChildScrollView).last).dy,
-        lessThanOrEqualTo(barTop),
-        reason: tab,
-      );
     }
+    final lastBlock = find.ancestor(
+      of: find.text('Hábito 7'),
+      matching: find.byType(SectionCard),
+    );
+    expect(tester.getBottomLeft(lastBlock).dy, lessThanOrEqualTo(barTop - 16));
+
+    await tester.tap(find.text('Retos'));
+    await settle();
+    await tester.drag(
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -3000),
+    );
+    await settle();
+    expect(
+      tester.getBottomLeft(find.byType(SingleChildScrollView).last).dy,
+      lessThanOrEqualTo(barTop),
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

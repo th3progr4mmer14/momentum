@@ -17,7 +17,8 @@ const String backupAppId = 'momentum';
 /// - 2: + reminderEnabled y reminderTimes (lista "HH:mm") en cada hábito.
 /// - 3: + reminderMessage (texto o null) en cada hábito.
 /// - 4: + timeOfDay (nombre de HabitMoment) en cada hábito.
-const int backupFormatVersion = 4;
+/// - 5: + archivedAt en cada hábito y completedAt en cada log (fecha o null).
+const int backupFormatVersion = 5;
 
 /// Por qué un archivo no se puede importar. La UI traduce cada código.
 enum BackupErrorCode {
@@ -73,6 +74,8 @@ class BackupData {
 /// horaria del teléfono que exporta.
 String _iso(DateTime d) => d.toUtc().toIso8601String();
 
+String? _isoOrNull(DateTime? d) => d == null ? null : _iso(d);
+
 Map<String, Object?> _habitToJson(Habit h) => {
   'id': h.id,
   'name': h.name,
@@ -91,6 +94,7 @@ Map<String, Object?> _habitToJson(Habit h) => {
   ],
   'reminderMessage': h.reminderMessage,
   'timeOfDay': h.timeOfDay.name,
+  'archivedAt': _isoOrNull(h.archivedAt),
 };
 
 Map<String, Object?> _logToJson(HabitLog l) => {
@@ -98,6 +102,7 @@ Map<String, Object?> _logToJson(HabitLog l) => {
   'habitId': l.habitId,
   'day': l.day,
   'value': l.value,
+  'completedAt': _isoOrNull(l.completedAt),
 };
 
 Map<String, Object?> backupToJson(BackupData data) => {
@@ -116,9 +121,9 @@ String encodeBackup(BackupData data) =>
 
 /// Migraciones de formato: cada entrada convierte un JSON de la versión
 /// [key] a la versión [key] + 1, así los respaldos viejos se siguen
-/// pudiendo importar. Para un formatVersion 5 se agrega `4: _v4ToV5`.
+/// pudiendo importar. Para un formatVersion 6 se agrega `5: _v5ToV6`.
 final Map<int, Map<String, Object?> Function(Map<String, Object?>)>
-_migrations = {1: _v1ToV2, 2: _v2ToV3, 3: _v3ToV4};
+_migrations = {1: _v1ToV2, 2: _v2ToV3, 3: _v3ToV4, 4: _v4ToV5};
 
 /// v1 no tenía recordatorios: todos quedan apagados y sin horas.
 Map<String, Object?> _v1ToV2(Map<String, Object?> json) => _addToHabits(
@@ -135,6 +140,15 @@ Map<String, Object?> _v2ToV3(Map<String, Object?> json) =>
 Map<String, Object?> _v3ToV4(Map<String, Object?> json) =>
     _addToHabits(json, version: 4, fields: {'timeOfDay': 'anyTime'});
 
+/// v4 no guardaba horas de cumplimiento ni fecha de archivado.
+Map<String, Object?> _v4ToV5(Map<String, Object?> json) {
+  final v5 = _addToHabits(json, version: 5, fields: {'archivedAt': null});
+  return {
+    ...v5,
+    'logs': _withFields(v5['logs'], {'completedAt': null}),
+  };
+}
+
 /// Agrega [fields] a cada hábito y sube el formato a [version].
 /// Si un hábito no es un objeto se deja igual (la validación lo reporta).
 Map<String, Object?> _addToHabits(
@@ -142,17 +156,21 @@ Map<String, Object?> _addToHabits(
   required int version,
   required Map<String, Object?> fields,
 }) {
-  final habits = json['habits'];
   return {
     ...json,
     'formatVersion': version,
-    if (habits is List)
-      'habits': [
-        for (final h in habits)
-          if (h is Map<String, Object?>) {...h, ...fields} else h,
-      ],
+    'habits': _withFields(json['habits'], fields),
   };
 }
+
+/// [items] con [fields] en cada objeto. Lo que no tenga la forma esperada se
+/// deja igual (la validación lo reporta).
+Object? _withFields(Object? items, Map<String, Object?> fields) => items is List
+    ? [
+        for (final i in items)
+          if (i is Map<String, Object?>) {...i, ...fields} else i,
+      ]
+    : items;
 
 /// Lleva [json] (versión [from]) hasta [backupFormatVersion].
 Map<String, Object?> _migrate(Map<String, Object?> json, int from) {
@@ -211,6 +229,7 @@ BackupData decodeBackup(String source) {
       reminderTimes: encodeReminderTimes(hr.reminderTimes('reminderTimes')),
       reminderMessage: hr.reminderMessage('reminderMessage'),
       timeOfDay: hr.enumByName('timeOfDay', HabitMoment.values),
+      archivedAt: hr.nullableDateTime('archivedAt'),
     );
     if (!habitIds.add(habit.id)) {
       throw BackupFormatException(BackupErrorCode.duplicate, 'habits[$i].id');
@@ -228,6 +247,7 @@ BackupData decodeBackup(String source) {
       habitId: lr.integer('habitId'),
       day: lr.day('day'),
       value: lr.integer('value', min: 0),
+      completedAt: lr.nullableDateTime('completedAt'),
     );
     if (!habitIds.contains(log.habitId)) {
       throw BackupFormatException(
@@ -311,6 +331,10 @@ class _Reader {
     if (d == null) _fail(key);
     return d.toLocal();
   }
+
+  /// Fecha o null (la clave debe existir).
+  DateTime? nullableDateTime(String key) =>
+      nullableString(key) == null ? null : dateTime(key);
 
   /// "yyyy-MM-dd" de una fecha real (rechaza "2026-02-30" o "2026-1-5").
   String day(String key) {

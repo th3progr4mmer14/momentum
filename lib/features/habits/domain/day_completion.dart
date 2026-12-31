@@ -64,6 +64,22 @@ int globalStreak(Iterable<HabitStats> stats, DateTime today) {
   return count;
 }
 
+/// La racha global más larga de toda la historia, hasta [today].
+int bestGlobalStreak(Iterable<HabitStats> stats, DateTime today) {
+  final all = stats.toList();
+  var best = 0;
+  var run = 0;
+  for (
+    var day = firstTrackedDay(all, today);
+    !day.isAfter(today);
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    run = dayCompletion(all, day).isPerfect ? run + 1 : 0;
+    if (run > best) best = run;
+  }
+  return best;
+}
+
 /// Avance 0.0 – 1.0 de los últimos [count] días terminando en [until], del
 /// más viejo al más nuevo. Para un semanal es el avance respecto a su meta
 /// repartida por día (en Sí/No semanal, un día marcado es 1).

@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../domain/habit_progress.dart';
 import 'tables.dart';
 
 part 'habits_dao.g.dart';
@@ -22,13 +25,21 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
         .watch();
   }
 
+  /// Todos, también los archivados (las estadísticas los cuentan hasta el día
+  /// en que se archivaron).
+  Stream<List<Habit>> watchAllHabits() =>
+      (select(habits)..orderBy([(h) => OrderingTerm.asc(h.id)])).watch();
+
   Future<int> createHabit(HabitsCompanion habit) => into(habits).insert(habit);
 
   Future<bool> updateHabit(Habit habit) => update(habits).replace(habit);
 
-  Future<int> archiveHabit(int id) {
+  Future<int> archiveHabit(int id, {DateTime? now}) {
     return (update(habits)..where((h) => h.id.equals(id))).write(
-      const HabitsCompanion(archived: Value(true)),
+      HabitsCompanion(
+        archived: const Value(true),
+        archivedAt: Value(now ?? DateTime.now()),
+      ),
     );
   }
 
@@ -41,41 +52,62 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
 
   /// Suma [delta] al progreso del día (crea la fila si no existe).
   /// El valor nunca queda por debajo de 0.
-  Future<void> addProgress(int habitId, String day, int delta) {
-    return into(habitLogs).insert(
-      HabitLogsCompanion.insert(
-        habitId: habitId,
-        day: day,
-        value: Value(delta < 0 ? 0 : delta),
-      ),
-      onConflict: DoUpdate((old) {
-        final sum = old.value + Variable<int>(delta);
-        return HabitLogsCompanion.custom(
-          value: CaseWhenExpression<int>(
-            cases: [
-              CaseWhen(sum.isSmallerThanValue(0), then: const Constant(0)),
-            ],
-            orElse: sum,
-          ),
-        );
-      }, target: [habitLogs.habitId, habitLogs.day]),
-    );
-  }
+  Future<void> addProgress(
+    int habitId,
+    String day,
+    int delta, {
+    DateTime? now,
+  }) => _upsert(habitId, day, (old) => max(0, old + delta), now);
 
   /// Pone el valor exacto del día (para hábitos tipo check: 0 / 1).
-  Future<void> setValue(int habitId, String day, int value) {
-    return into(habitLogs).insert(
+  Future<void> setValue(int habitId, String day, int value, {DateTime? now}) =>
+      _upsert(habitId, day, (_) => value, now);
+
+  /// Escribe el valor nuevo y mantiene `completedAt`: se pone al cruzar la
+  /// meta del día, se conserva mientras siga cumplida y se borra al bajar.
+  Future<void> _upsert(
+    int habitId,
+    String day,
+    int Function(int old) next,
+    DateTime? now,
+  ) => transaction(() async {
+    final habit = await (select(
+      habits,
+    )..where((h) => h.id.equals(habitId))).getSingleOrNull();
+    final old =
+        await (select(habitLogs)
+              ..where((l) => l.habitId.equals(habitId) & l.day.equals(day)))
+            .getSingleOrNull();
+    final value = next(old?.value ?? 0);
+
+    final goal = habit == null
+        ? 1
+        : dayGoal(habit.type, habit.period, habit.target);
+    final DateTime? completedAt;
+    if (value < goal) {
+      completedAt = null;
+    } else if (old != null && old.value >= goal) {
+      completedAt = old.completedAt; // ya estaba cumplida
+    } else {
+      completedAt = now ?? DateTime.now();
+    }
+
+    await into(habitLogs).insert(
       HabitLogsCompanion.insert(
         habitId: habitId,
         day: day,
         value: Value(value),
+        completedAt: Value(completedAt),
       ),
       onConflict: DoUpdate(
-        (old) => HabitLogsCompanion(value: Value(value)),
+        (_) => HabitLogsCompanion(
+          value: Value(value),
+          completedAt: Value(completedAt),
+        ),
         target: [habitLogs.habitId, habitLogs.day],
       ),
     );
-  }
+  });
 
   /// Logs de todos los hábitos entre [from] y [to] (claves "yyyy-MM-dd",
   /// inclusivas). La comparación de texto funciona por el formato con padding.

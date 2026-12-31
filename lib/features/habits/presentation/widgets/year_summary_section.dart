@@ -3,76 +3,57 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/l10n_x.dart';
-import '../../../../shared/widgets/content_width.dart';
-import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/icon_badge.dart';
 import '../../../../shared/widgets/section_card.dart';
 import '../habit_style.dart';
 import '../providers/habit_stats_providers.dart';
 import '../providers/habits_controller.dart';
-import '../widgets/habit_heatmap.dart';
-import '../widgets/habit_stats_section.dart';
+import 'habit_heatmap.dart';
+import 'habit_stats_section.dart';
 
-/// Resumen del año: un bloque por hábito con su % y su heatmap.
-class HabitStatsScreen extends ConsumerStatefulWidget {
-  const HabitStatsScreen({super.key});
+/// Resumen del año: selector de año y un bloque por hábito con su % y su
+/// heatmap. No desliza por su cuenta: va dentro de la lista de quien lo usa.
+class YearSummarySection extends ConsumerStatefulWidget {
+  /// Solo este hábito; null = todos.
+  final int? habitId;
+
+  const YearSummarySection({super.key, this.habitId});
 
   @override
-  ConsumerState<HabitStatsScreen> createState() => _HabitStatsScreenState();
+  ConsumerState<YearSummarySection> createState() => _YearSummarySectionState();
 }
 
-class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
+class _YearSummarySectionState extends ConsumerState<YearSummarySection> {
   /// null = año actual.
   int? _year;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final today = ref.watch(todayProvider);
     final years = ref.watch(habitStatsYearsProvider);
     final year = _year ?? today.year;
-    final summaries = ref.watch(habitYearSummariesProvider(year));
+    final summaries =
+        ref.watch(habitYearSummariesProvider(year)).value ?? const [];
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l.habitStatsTitle)),
-      body: ContentWidth(
-        maxWidth: 900,
-        child: Column(
-          children: [
-            _YearSelector(
-              year: year,
-              canGoBack: year > years.first,
-              canGoForward: year < years.last,
-              onChanged: (y) => setState(() => _year = y),
-            ),
-            Expanded(
-              child: summaries.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => EmptyState(
-                  icon: Icons.error_outline,
-                  title: l.errorGeneric,
-                ),
-                data: (list) {
-                  if (list.isEmpty) {
-                    return EmptyState(
-                      icon: Icons.insights_outlined,
-                      title: l.habitsEmpty,
-                      subtitle: l.habitsEmptyHint,
-                    );
-                  }
-                  return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    itemCount: list.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (_, i) =>
-                        _HabitYearBlock(summary: list[i], today: today),
-                  );
-                },
-              ),
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _YearSelector(
+          year: year,
+          canGoBack: year > years.first,
+          canGoForward: year < years.last,
+          onChanged: (y) => setState(() => _year = y),
         ),
-      ),
+        for (final (i, s)
+            in summaries
+                .where(
+                  (s) => widget.habitId == null || s.habit.id == widget.habitId,
+                )
+                .indexed) ...[
+          if (i > 0) const SizedBox(height: 12),
+          _HabitYearBlock(key: ValueKey(s.habit.id), summary: s, today: today),
+        ],
+      ],
     );
   }
 }
@@ -126,7 +107,11 @@ class _HabitYearBlock extends StatelessWidget {
   final HabitYearSummary summary;
   final DateTime today;
 
-  const _HabitYearBlock({required this.summary, required this.today});
+  const _HabitYearBlock({
+    super.key,
+    required this.summary,
+    required this.today,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -150,26 +135,31 @@ class _HabitYearBlock extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  formatCompletion(summary.completion),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: readableOn(
-                      color,
-                      theme.colorScheme.surfaceContainerLow,
+            // Con texto grande, la leyenda baja de línea.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    formatCompletion(summary.completion),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: readableOn(
+                        color,
+                        theme.colorScheme.surfaceContainerLow,
+                      ),
+                      fontWeight: FontWeight.w800,
                     ),
-                    fontWeight: FontWeight.w800,
                   ),
-                ),
-                Text(
-                  l.habitYearCompletion(summary.year),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  Text(
+                    l.habitYearCompletion(summary.year),
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

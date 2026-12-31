@@ -45,6 +45,10 @@ class Habits extends Table {
   // ---- v4: momento del día ----
   TextColumn get timeOfDay =>
       textEnum<HabitMoment>().withDefault(const Constant('anyTime'))();
+
+  // ---- v5: cuándo se archivó ----
+  /// null si está activo, o si se archivó antes de la v5 (sin fecha).
+  DateTimeColumn get archivedAt => dateTime().nullable()();
 }
 
 /// Progreso: UNA fila por hábito por día, y se le va sumando.
@@ -54,6 +58,11 @@ class HabitLogs extends Table {
       integer().references(Habits, #id, onDelete: KeyAction.cascade)();
   TextColumn get day => text()(); // "2026-12-19"
   IntColumn get value => integer().withDefault(const Constant(0))();
+
+  // ---- v5: hora en que se cumplió ----
+  /// Cuándo alcanzó la meta del día (ver HabitsDao). null si no la ha
+  /// alcanzado, si volvió a bajar de ella, o en registros previos a la v5.
+  DateTimeColumn get completedAt => dateTime().nullable()();
 
   @override
   List<Set<Column>> get uniqueKeys => [

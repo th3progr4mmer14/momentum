@@ -30,6 +30,7 @@ class AppColors {
   static const Color lightLine = Color(0xFFD5CFE6);
   static const Color lightPrimary = Color(0xFF2B2244);
 
+  static const Color success = Color(0xFF2FD37A);
   static const Color error = Color(0xFFD92D3A);
   static const Color errorDark = Color(0xFFFF7A7F);
 }

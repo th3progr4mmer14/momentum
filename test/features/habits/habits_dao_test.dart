@@ -35,6 +35,67 @@ void main() {
   Future<List<HabitLog>> logsOf(int habitId) =>
       dao.watchLogsForHabit(habitId, '0000-01-01', '9999-12-31').first;
 
+  group('completedAt', () {
+    const day = '2026-12-19';
+    DateTime at(int hour) => DateTime(2026, 12, 19, hour);
+    Future<DateTime?> completed(int id) async =>
+        (await logsOf(id)).single.completedAt;
+
+    test('se pone al llegar a la meta y no cambia si te pasas', () async {
+      final id = await newHabit(); // meta: 8
+      await dao.addProgress(id, day, 7, now: at(9));
+      expect(await completed(id), isNull);
+      await dao.addProgress(id, day, 1, now: at(10));
+      expect(await completed(id), at(10));
+      await dao.addProgress(id, day, 1, now: at(11));
+      expect(await completed(id), at(10));
+    });
+
+    test('al bajar vuelve a null; al alcanzarla de nuevo, otra hora', () async {
+      final id = await newHabit();
+      await dao.setValue(id, day, 8, now: at(9));
+      expect(await completed(id), at(9));
+      await dao.addProgress(id, day, -1, now: at(10));
+      expect(await completed(id), isNull);
+      await dao.setValue(id, day, 12, now: at(11));
+      expect(await completed(id), at(11));
+    });
+
+    Future<int> weekly(HabitType type, int target) => dao.createHabit(
+      HabitsCompanion.insert(
+        name: 'Semanal',
+        color: 1,
+        icon: 'star',
+        type: type,
+        period: HabitPeriod.weekly,
+        target: Value(target),
+      ),
+    );
+
+    test('semanales: marcar el día, o la parte diaria de la meta', () async {
+      final gym = await weekly(HabitType.check, 3);
+      await dao.setValue(gym, day, 1, now: at(18));
+      expect(await completed(gym), at(18));
+      await dao.setValue(gym, day, 0, now: at(19));
+      expect(await completed(gym), isNull);
+
+      final read = await weekly(HabitType.count, 100); // 100 / 7 -> 15
+      await dao.addProgress(read, day, 14, now: at(20));
+      expect(await completed(read), isNull);
+      await dao.addProgress(read, day, 1, now: at(21));
+      expect(await completed(read), at(21));
+    });
+  });
+
+  test('archivar guarda la fecha', () async {
+    final id = await newHabit();
+    final when = DateTime(2026, 12, 19, 8);
+    await dao.archiveHabit(id, now: when);
+    final habit = (await dao.watchAllHabits().first).single;
+    expect(habit.archived, isTrue);
+    expect(habit.archivedAt, when);
+  });
+
   group('HabitsDao', () {
     test('addProgress acumula en el mismo día (1+1+1 = 3)', () async {
       final id = await newHabit();

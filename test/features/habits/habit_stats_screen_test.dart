@@ -10,9 +10,9 @@ import 'package:momentum/core/database/database_providers.dart';
 import 'package:momentum/core/providers/providers.dart';
 import 'package:momentum/features/habits/data/tables.dart';
 import 'package:momentum/features/habits/presentation/providers/habits_controller.dart';
-import 'package:momentum/features/habits/presentation/screens/habit_stats_screen.dart';
 import 'package:momentum/features/habits/presentation/screens/habits_screen.dart';
 import 'package:momentum/features/habits/presentation/widgets/habit_heatmap.dart';
+import 'package:momentum/features/habits/presentation/widgets/year_summary_section.dart';
 import 'package:momentum/l10n/app_localizations.dart';
 import 'package:momentum/shared/utils/day_key.dart';
 
@@ -79,10 +79,12 @@ void main() {
     tester,
   ) async {
     await seed(tester);
-    await pump(tester, const HabitStatsScreen());
+    await pump(
+      tester,
+      const Scaffold(body: SingleChildScrollView(child: YearSummarySection())),
+    );
     await settle(tester);
 
-    expect(find.text('Resumen del año'), findsOneWidget);
     expect(find.text('2026'), findsOneWidget);
     expect(find.text('Leer'), findsOneWidget);
     // 10–18 dic transcurridos (hoy aún no cuenta), 4 cumplidos: 44%.

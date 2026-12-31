@@ -11,7 +11,7 @@ import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/devices/presentation/screens/device_form_screen.dart';
 import '../../features/devices/presentation/screens/devices_screen.dart';
 import '../../features/habits/presentation/screens/habit_form_screen.dart';
-import '../../features/habits/presentation/screens/habit_stats_screen.dart';
+import '../../features/stats/presentation/screens/stats_screen.dart';
 import '../../features/habits/presentation/screens/habits_screen.dart';
 import '../../features/map/presentation/screens/geofence_form_screen.dart';
 import '../../features/map/presentation/screens/geofences_screen.dart';
@@ -255,22 +255,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(
                   path: AppRoutes.stats,
-                  builder: (context, _) => ComingSoonScreen(
-                    title: context.l10n.navStats,
-                    hint: context.l10n.statsSoonHint,
-                    illustration: const SoonArt.bars(colors: habitColors),
-                    action: FilledButton(
-                      onPressed: () => context.push(AppRoutes.habitStats),
-                      child: Text(context.l10n.habitStatsTitle),
-                    ),
-                  ),
-                  routes: [
-                    GoRoute(
-                      path: 'year',
-                      parentNavigatorKey: rootKey,
-                      builder: (_, _) => const HabitStatsScreen(),
-                    ),
-                  ],
+                  builder: (_, _) => const StatsScreen(),
                 ),
               ],
             ),
