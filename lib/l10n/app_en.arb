@@ -1087,5 +1087,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "widgetOpenApp": "Open Momentum to bring your habits up to date",
+  "widgetEmpty": "Create your first habit in Momentum"
 }

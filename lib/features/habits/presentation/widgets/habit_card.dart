@@ -49,32 +49,39 @@ String habitProgressLabel(
   return weekly ? l.habitThisWeek(base) : base;
 }
 
-/// Subtítulo de la card: "Diario · 3/8 vasos", "Semanal · 1/3 días".
-String habitCardSubtitle(
+/// Progreso corto, sin frecuencia: "3/8 vasos", "1/3 días", "15m/45m", "Hecho".
+String habitCompactProgress(
   AppLocalizations l,
   Habit habit,
   HabitProgress progress,
 ) {
   final unit = habit.unit?.trim() ?? '';
-  final weekly = habit.period == HabitPeriod.weekly;
   final value = progress.value;
   final target = progress.target;
-  return l.habitCardSubtitle(
-    weekly ? l.habitPeriodWeekly : l.habitPeriodDaily,
-    switch (habit.type) {
-      HabitType.check when weekly => l.habitCompactDays(value, target),
-      HabitType.check => progress.isCompleted ? l.habitDone : l.habitPending,
-      HabitType.count =>
-        unit.isEmpty
-            ? l.habitCompactValue('$value', '$target')
-            : l.habitCompactUnit(value, target, unit),
-      HabitType.duration => l.habitCompactValue(
-        formatMinutes(value),
-        formatMinutes(target),
-      ),
-    },
-  );
+  return switch (habit.type) {
+    HabitType.check when habit.period == HabitPeriod.weekly =>
+      l.habitCompactDays(value, target),
+    HabitType.check => progress.isCompleted ? l.habitDone : l.habitPending,
+    HabitType.count =>
+      unit.isEmpty
+          ? l.habitCompactValue('$value', '$target')
+          : l.habitCompactUnit(value, target, unit),
+    HabitType.duration => l.habitCompactValue(
+      formatMinutes(value),
+      formatMinutes(target),
+    ),
+  };
 }
+
+/// Subtítulo de la card: "Diario · 3/8 vasos", "Semanal · 1/3 días".
+String habitCardSubtitle(
+  AppLocalizations l,
+  Habit habit,
+  HabitProgress progress,
+) => l.habitCardSubtitle(
+  habit.period == HabitPeriod.weekly ? l.habitPeriodWeekly : l.habitPeriodDaily,
+  habitCompactProgress(l, habit, progress),
+);
 
 /// Colores de una card según qué tan encendida está (0 = pendiente,
 /// 1 = cumplida). Cumplida es el color sólido con tinta encima.

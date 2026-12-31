@@ -56,6 +56,33 @@ const Map<String, String> habitEmojis = {
   'star': '⭐',
 };
 
+/// SF Symbol de cada icono, para los widgets de iOS (todos existen en iOS 17).
+const Map<String, String> habitSymbols = {
+  'water': 'drop.fill',
+  'run': 'figure.run',
+  'walk': 'figure.walk',
+  'read': 'book.fill',
+  'study': 'graduationcap.fill',
+  'sleep': 'moon.zzz.fill',
+  'wake': 'alarm.fill',
+  'meditate': 'figure.mind.and.body',
+  'stretch': 'figure.flexibility',
+  'gym': 'dumbbell.fill',
+  'bike': 'figure.outdoor.cycle',
+  'healthy_food': 'fork.knife',
+  'journal': 'square.and.pencil',
+  'language': 'character.bubble.fill',
+  'music': 'music.note',
+  'code': 'chevron.left.forwardslash.chevron.right',
+  'sun': 'sun.max.fill',
+  'heart': 'heart.fill',
+  'check': 'checkmark.circle.fill',
+  'star': 'star.fill',
+};
+
+String habitSymbolFor(String key) =>
+    habitSymbols[key] ?? habitSymbols[defaultHabitIcon]!;
+
 String habitEmojiFor(String key) =>
     habitEmojis[key] ?? habitEmojis[defaultHabitIcon]!;
 

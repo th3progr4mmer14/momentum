@@ -1231,5 +1231,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "widgetOpenApp": "Abre Momentum para ver tus hábitos al día",
+  "widgetEmpty": "Crea tu primer hábito en Momentum"
 }

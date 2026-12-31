@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,7 @@ import 'core/config/app_modules.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/theme/app_theme.dart';
+import 'features/home_widget/presentation/home_widget_sync.dart';
 import 'features/map/presentation/providers/geofence_monitor.dart';
 import 'features/habits/presentation/providers/habits_controller.dart';
 import 'features/map/presentation/providers/trails_controller.dart';
@@ -24,6 +27,7 @@ class App extends ConsumerStatefulWidget {
 
 class _AppState extends ConsumerState<App> {
   AppLifecycleListener? _lifecycle;
+  StreamSubscription<void>? _widgetTaps;
 
   @override
   void initState() {
@@ -42,6 +46,11 @@ class _AppState extends ConsumerState<App> {
       onTap: _openNotification,
     );
 
+    _widgetTaps = ref
+        .read(homeWidgetStoreProvider)
+        .taps
+        .listen((_) => _openFromWidget());
+
     // Al volver a primer plano: puede ser otro día (el timer de
     // todayProvider no corre con la app suspendida) y las horas ya pasadas
     // salen de la ventana de 48 h, así que se recalcula y reprograma.
@@ -51,6 +60,13 @@ class _AppState extends ConsumerState<App> {
         ref.read(reminderServiceProvider).request();
       },
     );
+  }
+
+  /// Widget de la pantalla de inicio: muestra hoy, así que abre la lista en
+  /// hoy aunque se estuviera viendo otro día u otra pantalla.
+  void _openFromWidget() {
+    ref.invalidate(selectedDayProvider);
+    ref.read(routerProvider).go(AppRoutes.habits);
   }
 
   /// Recordatorio: la lista de hábitos. Temporizador: su pantalla, que
@@ -67,6 +83,7 @@ class _AppState extends ConsumerState<App> {
   @override
   void dispose() {
     _lifecycle?.dispose();
+    _widgetTaps?.cancel();
     super.dispose();
   }
 
@@ -86,6 +103,7 @@ class _AppState extends ConsumerState<App> {
     // Reprograma los recordatorios con cada cambio (y al abrir la app).
     if (AppModules.habits) {
       ref.listen(reminderSyncProvider, (_, _) {});
+      ref.listen(homeWidgetSyncProvider, (_, _) {});
     }
 
     return MaterialApp.router(
